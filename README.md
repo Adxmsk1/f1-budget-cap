@@ -15,33 +15,6 @@ the grid hasn't really moved.
 **Built with:** Python (requests, pandas, matplotlib) - SQL in DuckDB - pytest - Power BI (DAX measures, with the
 model and pages saved as TMDL and PBIR) - PowerShell scripts that build and save the Power BI report.
 
-## About me
-
-I'm Adam, an Insight and Intelligence Analyst at the London Borough of Barnet, where I look after the Power BI
-reporting for the council's environment services. Before that I was a systems analyst and a data analyst in property
-management, and I started out in financial services at R.J. O'Brien and UBS.
-
-Across those roles the part of the job I've enjoyed most is the bit before the dashboard: getting data out of a new
-system, working out why the numbers don't match, and shaping it into something people can rely on. At Barnet that has
-meant working on the integration between a new waste management platform and Power BI, and that's what pushed me
-towards data engineering.
-
-## What I wanted to get out of this project
-
-- Work with a real API end to end - paging, rate limits and inconsistent formats included - rather than a ready-made
-  CSV.
-- Keep the transformation in SQL, in layers I could rebuild from scratch at any point, instead of hiding it in Power BI.
-- Treat data quality as part of the pipeline, with checks that stop a bad load from reaching the report.
-- Answer a question I actually wanted to know the answer to.
-
-## Why I'm applying to The Data School
-
-I've learnt most of what I know on the job and by building things like this, and I've reached the point where I want
-to learn data engineering properly - warehousing, transformation tools like dbt, cloud platforms and the practices
-that keep a data platform reliable. The Data School offers structured training alongside real client work, with a
-cohort to learn from, and that's the way I learn best. I'm also used to being the person between the technical side and
-the people who use the numbers, which I think fits the consulting side of the role.
-
 ## Data
 
 All from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`), which replaced the old Ergast
