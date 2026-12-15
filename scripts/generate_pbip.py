@@ -73,7 +73,7 @@ def guid() -> str:
 
 
 def infer_columns(csv_path: Path) -> list[tuple[str, str]]:
-    # read types off the csv. use pandas' is_* checks - pandas 3 calls dates datetime64[us] so string matching broke
+    # read types off the csv. use pandas' is_* checks: pandas 3 calls dates datetime64[us] so string matching broke
     df = pd.read_csv(csv_path, nrows=500)
     for col in df.columns:
         if col.endswith("_date") or col == "date":
@@ -209,7 +209,7 @@ def main():
         rel_lines.append("")
     write_file(sm_dir / "definition" / "relationships.tmdl", "\n".join(rel_lines))
 
-    # empty report shell - powerbi/build_dashboard.ps1 fills in the pages
+    # empty report shell: powerbi/build_dashboard.ps1 fills in the pages
     write_file(rpt_dir / ".platform", f"""{{
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {{

@@ -92,8 +92,8 @@ VAR preC = CALCULATE([Different Champions], dim_season[is_post_cap] = FALSE())
 VAR postC = CALCULATE([Different Champions], dim_season[is_post_cap] = TRUE())
 RETURN SWITCH(TRUE(),
     n = 1, [Champion] & " won the " & MIN(dim_season[season]) & " constructors' title by " & FORMAT([Title Margin (pts)], "#,0") & " points over " & [Runner Up] & ".",
-    NOT ISBLANK(preV) && NOT ISBLANK(postV), "Under the cap the average title margin fell from " & FORMAT(preV, "#,0") & " to " & FORMAT(postV, "#,0") & " points - and the title started changing hands: " & postC & " different champions, against " & preC & " before.",
-    ISBLANK(postV), IF(preC = 1, "Before the cap one team won every title - ", "Before the cap the titles went to ") & [Champions List] & " - by " & FORMAT(preV, "#,0") & " points on average.",
+    NOT ISBLANK(preV) && NOT ISBLANK(postV), "Under the cap the average title margin fell from " & FORMAT(preV, "#,0") & " to " & FORMAT(postV, "#,0") & " points, and the title has changed hands more often, with " & postC & " different champions against " & preC & " before.",
+    ISBLANK(postV), IF(preC = 1, "Before the cap one team won every title: ", "Before the cap the titles went to ") & [Champions List] & ", by an average of " & FORMAT(preV, "#,0") & " points.",
     "Under the cap " & postC & " different teams have won the title, by " & FORMAT(postV, "#,0") & " points on average.")
 '@ }
     @{ Name = 'Title Story'; Expr = @'
@@ -106,21 +106,21 @@ VAR t = FILTER(ADDCOLUMNS(VALUES(dim_season[season]), "m", [Title Margin (pts)],
 VAR dom = TOPN(1, t, [m], DESC, dim_season[season], DESC)
 VAR domPost = MAXX(dom, IF([pc], 1, 0)) = 1
 VAR single =
-    "The cap's headline promise was to stop one team out-spending everyone and running away with the championship, so the title margin - how far the champion finished ahead of the runner-up - is the first test." & nl &
+    "The main aim of the cap was to stop one team outspending everyone and running away with the championship, so the first test is the title margin, which is how far the champion finished ahead of the runner-up." & nl &
     "In " & MIN(dim_season[season]) & ", " & [Champion] & " beat " & [Runner Up] & " by " & FORMAT([Title Margin (pts)], "#,0") & " points. " &
     IF(SELECTEDVALUE(dim_season[is_post_cap]), "It was a cost-cap season, with team spending limited to $" & FORMAT(MAX(dim_season[cap_usd_m]), "0") & "m.", "It was before the cost cap, when spending was effectively unlimited.") & nl &
     "Across all 13 seasons the average winning margin is " & FORMAT(overall, "#,0") & " points, so this title was " &
     IF([Title Margin (pts)] < overall * 0.5, "an unusually close fight.", IF([Title Margin (pts)] > overall * 1.5, "unusually one-sided.", "a fairly typical one."))
 VAR multi =
-    "The cap's headline promise was to stop one team out-spending everyone and running away with the championship, so the title margin - how far the champion finished ahead of the runner-up - is the first test." & nl &
-    "Across " & [Selection Seasons Text] & ", the champion won by " & FORMAT([Avg Title Margin], "#,0") & " points on average. The closest fight was in " & [Closest Title Fight] & " points; the most one-sided in " & [Most Dominant Season] & " points." & nl &
+    "The main aim of the cap was to stop one team outspending everyone and running away with the championship, so the first test is the title margin, which is how far the champion finished ahead of the runner-up." & nl &
+    "Across " & [Selection Seasons Text] & ", the champion won by " & FORMAT([Avg Title Margin], "#,0") & " points on average. The closest fight was in " & [Closest Title Fight] & " points, and the most one-sided was in " & [Most Dominant Season] & " points." & nl &
     SWITCH(TRUE(),
         NOT ISBLANK(preV) && NOT ISBLANK(postV),
             "Pre-cap seasons here averaged " & FORMAT(preV, "#,0") & " points and post-cap seasons " & FORMAT(postV, "#,0") & ". " &
-            IF(domPost, "Closer on average - yet the most lopsided season of all came under the cap. The cap has not stopped a team dominating; it has stopped the same team dominating year after year.", "Closer on average, and the most lopsided seasons all came before the cap."),
+            IF(domPost, "Title fights have been closer on average, although the most one-sided season of all came under the cap. A team can still dominate a single season, but no team has dominated year after year the way Mercedes did.", "Title fights were closer on average, and the most one-sided seasons all came before the cap."),
         ISBLANK(postV), "All of these seasons are before the cap. Clear the Era slicer to set them against the cap era.",
         "All of these seasons are under the cap. Clear the Era slicer to set them against the years before it.") & nl &
-    "Titles in this period: " & [Champions List] & "."
+    "The titles in this period went to " & [Champions List] & "."
 RETURN IF(n = 1, single, multi)
 '@ }
 
@@ -143,9 +143,9 @@ VAR preW = [Pre-Cap Avg Winning Teams]
 VAR postW = [Post-Cap Avg Winning Teams]
 RETURN SWITCH(TRUE(),
     n = 1, [Winning Teams] & " different teams won races in " & MIN(dim_season[season]) & ", and the points were shared like " & [Equal Teams Card] & ".",
-    NOT ISBLANK(preW) && NOT ISBLANK(postW), "A typical season now has " & FORMAT(postW, "0.0") & " race-winning teams, up from " & FORMAT(preW, "0.0") & " - and the points are shared a little more evenly.",
-    ISBLANK(postW), "Before the cap, a typical season had just " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.",
-    "Under the cap, a typical season has " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.")
+    NOT ISBLANK(preW) && NOT ISBLANK(postW), "A typical season now has " & FORMAT(postW, "0.0") & " race-winning teams, up from " & FORMAT(preW, "0.0") & ", and the points are shared a little more evenly.",
+    ISBLANK(postW), "Before the cap a typical season had " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.",
+    "Under the cap a typical season has " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.")
 '@ }
     @{ Name = 'Winners Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -158,13 +158,13 @@ VAR postH = [Post-Cap Avg HHI]
 VAR preW = [Pre-Cap Avg Winning Teams]
 VAR postW = [Post-Cap Avg Winning Teams]
 RETURN
-    "A title can be close while only two teams are ever in contention. So the second test looks at the whole field: how evenly the points are spread, and how many teams can actually win a race." & nl &
-    "The top chart borrows a tool from competition regulators, the Herfindahl-Hirschman Index (HHI). Across " & [Selection Seasons Text] & " it averaged " & FORMAT(h, "#,0") & " - 'moderately concentrated' in regulator terms, and the same as if about " & FORMAT(DIVIDE(10000, h), "0.0") & " equally strong teams shared every point, although about " & FORMAT(teams, "0") & " teams took part." & nl &
+    "A title fight can be close even when only two teams are ever in contention, so the second test looks at the whole field, both how evenly the points are spread and how many teams can win a race." & nl &
+    "The top chart uses a measure from competition regulation, the Herfindahl-Hirschman Index (HHI). Across " & [Selection Seasons Text] & " it averaged " & FORMAT(h, "#,0") & ", which regulators class as 'moderately concentrated' and is the same as if about " & FORMAT(DIVIDE(10000, h), "0.0") & " equally strong teams shared every point, although about " & FORMAT(teams, "0") & " teams took part." & nl &
     IF(nS = 1,
         [Winning Teams] & " different teams won at least one race that season.",
         "On average " & FORMAT([Avg Winning Teams], "0.0") & " teams won at least one race each season, and " & [Seasons With 4+ Winners] & " of these " & nS & " seasons had four or more different winners.") & nl &
     IF(NOT ISBLANK(preH) && NOT ISBLANK(postH),
-        "Before the cap: HHI " & FORMAT(preH, "#,0") & " and " & FORMAT(preW, "0.0") & " winning teams a season. Under it: " & FORMAT(postH, "#,0") & " and " & FORMAT(postW, "0.0") & ". Both moved the right way, but modestly - a handful of teams still share almost everything.",
+        "Before the cap the HHI averaged " & FORMAT(preH, "#,0") & " with " & FORMAT(preW, "0.0") & " winning teams a season, and under the cap it has averaged " & FORMAT(postH, "#,0") & " with " & FORMAT(postW, "0.0") & ". Both have moved in the right direction, but only slightly, and a handful of teams still take almost all the points.",
         "Clear the Era slicer to compare these seasons with the other side of 2021.")
 '@ }
 
@@ -201,7 +201,7 @@ VAR pre3 = CALCULATE([Avg Top 3 Share], dim_season[is_post_cap] = FALSE())
 VAR post3 = CALCULATE([Avg Top 3 Share], dim_season[is_post_cap] = TRUE())
 RETURN SWITCH(TRUE(),
     n = 1, "In " & MIN(dim_season[season]) & " the top three teams took " & FORMAT([Avg Top 3 Share], "0%") & " of all points; the lowest scorer got " & FORMAT([Lowest Scorer Share], "0.0%") & " of the champion's total.",
-    NOT ISBLANK(pre3) && NOT ISBLANK(post3), "But the rewards still go to the front: the top three teams took " & FORMAT(pre3, "0%") & " of all points before the cap and " & FORMAT(post3, "0%") & " under it.",
+    NOT ISBLANK(pre3) && NOT ISBLANK(post3), "The top three teams still take most of the points, with " & FORMAT(pre3, "0%") & " of all points before the cap and " & FORMAT(post3, "0%") & " under it.",
     "In these seasons the top three teams took " & FORMAT([Avg Top 3 Share], "0%") & " of all points scored.")
 '@ }
     @{ Name = 'Points Story'; Expr = @'
@@ -211,10 +211,10 @@ VAR post3 = CALCULATE([Avg Top 3 Share], dim_season[is_post_cap] = TRUE())
 VAR preL = CALCULATE([Lowest Scorer Share], dim_season[is_post_cap] = FALSE())
 VAR postL = CALCULATE([Lowest Scorer Share], dim_season[is_post_cap] = TRUE())
 RETURN
-    "Closer cars do not automatically mean a fairer share of the rewards. Only the top ten finishers in each race score points - 25 for a win down to 1 for tenth - and the final points table also decides how prize money is shared. So a small pace deficit can still leave a team with almost nothing." & nl &
+    "Closer cars do not automatically lead to a fairer share of the points. Only the top ten finishers in each race score (25 for a win down to 1 for tenth), and the final points table also decides how prize money is shared, so a small pace deficit can still leave a team with almost nothing." & nl &
     "Across " & [Selection Seasons Text] & ", the three best teams took " & FORMAT([Avg Top 3 Share], "0%") & " of every point scored. The lowest-scoring team (of those that scored at all) finished with just " & FORMAT([Lowest Scorer Share], "0.0%") & " of the champion's total." & nl &
     IF(NOT ISBLANK(pre3) && NOT ISBLANK(post3),
-        "Before the cap: top-three share " & FORMAT(pre3, "0%") & ", lowest scorer " & FORMAT(preL, "0.0%") & " of the champion. Under the cap: " & FORMAT(post3, "0%") & " and " & FORMAT(postL, "0.0%") & ". Qualifying gaps shrank by about a third, but the points barely moved - the cap has narrowed the field without yet spreading its rewards.",
+        "Before the cap the top three teams took " & FORMAT(pre3, "0%") & " of the points and the lowest scorer " & FORMAT(preL, "0.0%") & " of the champion's total, and under the cap the figures are " & FORMAT(post3, "0%") & " and " & FORMAT(postL, "0.0%") & ". Qualifying gaps shrank by about a third, but the share of points has barely moved, so the cap has brought the cars closer together without spreading the points more evenly.",
         "Clear the Era slicer to compare these seasons with the other side of 2021.")
 '@ }
 
@@ -233,7 +233,7 @@ RETURN SWITCH(TRUE(),
     ISBLANK(team), "Pick a single team in the Team slicer to follow its path through the cap era.",
     n = 1, team & " finished P" & MIN(fact_constructor_standings[position]) & " in " & MIN(fact_constructor_standings[season]) & ".",
     NOT ISBLANK(preV) && NOT ISBLANK(postV), team & " averaged P" & FORMAT(preV, "0.0") & " before the cap and P" & FORMAT(postV, "0.0") & " under it" &
-        IF(postV < preV - 0.5, " - one of the cap era's risers.", IF(postV > preV + 0.5, " - it has gone backwards.", " - broadly unchanged.")),
+        IF(postV < preV - 0.5, ", so it has moved up under the cap.", IF(postV > preV + 0.5, ", so it has gone backwards under the cap.", ", which is broadly unchanged.")),
     team & " averaged P" & FORMAT(AVERAGE(fact_constructor_standings[position]), "0.0") & " in these seasons.")
 '@ }
     @{ Name = 'Team Story'; Expr = @'
@@ -248,12 +248,12 @@ VAR worst = MAX(fact_constructor_standings[position])
 VAR bestYrs = CONCATENATEX(FILTER(yrs, CALCULATE(MIN(fact_constructor_standings[position])) = best), fact_constructor_standings[season], ", ", fact_constructor_standings[season], ASC)
 VAR worstYrs = CONCATENATEX(FILTER(yrs, CALCULATE(MIN(fact_constructor_standings[position])) = worst), fact_constructor_standings[season], ", ", fact_constructor_standings[season], ASC)
 VAR titles = [Constructor Titles]
-VAR intro = "Averages hide individual stories. If the cap levelled the field, teams stuck in the midfield should be able to climb - and some of the old leaders should slip."
-VAR mcl = IF(team = "McLaren", nl & "McLaren is the cap era's clearest underdog story: 9th in 2015 and 2017 during a troubled engine partnership, then a rebuild that ended in back-to-back constructors' titles in 2024 and 2025 - its first since 1998.", "")
+VAR intro = "Averages can hide what happened to individual teams. If the cap levelled the field, teams stuck in the midfield should have been able to climb, and some of the old leaders should have slipped."
+VAR mcl = IF(team = "McLaren", nl & "McLaren has improved more than any other team under the cap. It finished 9th in 2015 and 2017, during a difficult engine partnership, and after a long rebuild it won back-to-back constructors' titles in 2024 and 2025, its first since 1998.", "")
 RETURN IF(ISBLANK(team),
-    intro & nl & "Several teams are selected, so the charts show the best position any of them reached each season and their combined points. Pick one team to follow its own story.",
+    intro & nl & "Several teams are selected, so the charts show the best position any of them reached each season and their combined points. Pick one team to see its own results.",
     IF(n = 1,
-        intro & nl & "In " & first & ", " & team & " finished P" & best & " with " & FORMAT(SUM(fact_constructor_standings[points]), "#,0") & " points" & IF(best = 1, " - champions.", ".") & " Clear the Season slicer to see how that fits its longer path." & mcl,
+        intro & nl & "In " & first & ", " & team & " finished P" & best & " with " & FORMAT(SUM(fact_constructor_standings[points]), "#,0") & " points" & IF(best = 1, " and won the title.", ".") & " Clear the Season slicer to see how that fits its longer path." & mcl,
         intro & nl & team & " appears in " & n & " of the selected seasons (" & first & "-" & last & "). Its best finish was P" & best & " (" & bestYrs & ") and its worst P" & worst & " (" & worstYrs & "); it averaged P" & FORMAT(AVERAGE(fact_constructor_standings[position]), "0.0") & " and won " & IF(titles = 0, "no titles", titles & IF(titles = 1, " title", " titles")) & "." & mcl))
 '@ }
 
@@ -316,9 +316,9 @@ VAR preQ = [Pre-Cap Avg Qualifying Spread]
 VAR postQ = [Post-Cap Avg Qualifying Spread]
 VAR q = [Qualifying Spread %]
 RETURN SWITCH(TRUE(),
-    n = 1, "In " & MIN(dim_season[season]) & " the slowest team qualified " & FORMAT(q, "0.00%") & " - about " & FORMAT(q * 90, "0.0") & " seconds a lap - behind the fastest.",
-    NOT ISBLANK(preQ) && NOT ISBLANK(postQ), "The clearest change: the slowest team's qualifying deficit shrank from " & FORMAT(preQ, "0.00%") & " to " & FORMAT(postQ, "0.00%") & " of a lap - roughly " & FORMAT(preQ * 90, "0.0") & "s to " & FORMAT(postQ * 90, "0.0") & "s on a 90-second lap.",
-    "In these seasons the slowest team qualified " & FORMAT(q, "0.00%") & " - about " & FORMAT(q * 90, "0.0") & " seconds a lap - behind the fastest.")
+    n = 1, "In " & MIN(dim_season[season]) & " the slowest team qualified " & FORMAT(q, "0.00%") & ", or about " & FORMAT(q * 90, "0.0") & " seconds a lap, behind the fastest.",
+    NOT ISBLANK(preQ) && NOT ISBLANK(postQ), "This is the clearest change. The slowest team's qualifying deficit shrank from " & FORMAT(preQ, "0.00%") & " to " & FORMAT(postQ, "0.00%") & " of a lap, or roughly " & FORMAT(preQ * 90, "0.0") & "s to " & FORMAT(postQ * 90, "0.0") & "s on a 90-second lap.",
+    "In these seasons the slowest team qualified " & FORMAT(q, "0.00%") & ", or about " & FORMAT(q * 90, "0.0") & " seconds a lap, behind the fastest.")
 '@ }
     @{ Name = 'Pace Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -326,10 +326,10 @@ VAR preQ = [Pre-Cap Avg Qualifying Spread]
 VAR postQ = [Post-Cap Avg Qualifying Spread]
 VAR has26 = CONTAINS(VALUES(dim_season[season]), dim_season[season], 2026)
 RETURN
-    "Results depend on reliability, strategy and luck, but qualifying is the purest test of car speed: every team does its fastest possible lap, on the same track, on the same day. If the cap stopped rich teams buying extra performance, the field's pace should bunch up." & nl &
-    "Across " & [Selection Seasons Text] & ", the slowest team was on average " & FORMAT([Qualifying Spread %], "0.00%") & " slower than the fastest - about " & FORMAT([Qualifying Spread %] * 90, "0.0") & " seconds on a 90-second lap. The tightest season was " & [Tightest Qualifying Season] & "." &
+    "Race results depend on reliability, strategy and luck, so qualifying is a better test of car speed, since every team sets its fastest possible lap on the same track on the same day. If the cap stopped rich teams buying extra performance, the field's pace should have bunched up." & nl &
+    "Across " & [Selection Seasons Text] & ", the slowest team was on average " & FORMAT([Qualifying Spread %], "0.00%") & " slower than the fastest, or about " & FORMAT([Qualifying Spread %] * 90, "0.0") & " seconds on a 90-second lap. The tightest season was " & [Tightest Qualifying Season] & "." &
     IF(NOT ISBLANK(preQ) && NOT ISBLANK(postQ), " That gap fell by about " & FORMAT(1 - DIVIDE(postQ, preQ), "0%") & " once the cap arrived.", "") & nl &
-    "One caution: 2022 also brought the biggest technical rule change in decades, designed to let cars race closely. The cap and the new rules pushed in the same direction, so their effects cannot be fully separated." &
+    "2022 also brought the biggest technical rule change in decades, which was designed to let cars race more closely. The cap and the new rules pushed in the same direction, so their effects cannot be fully separated." &
     IF(has26, " 2026 brought another rule overhaul and a brand-new team, Cadillac, which is why the gap jumped back up.", "")
 '@ }
 )
@@ -367,7 +367,7 @@ RETURN IF(HASONEVALUE(dim_season[season]) && NOT ISBLANK(cv), COUNTROWS(FILTER(t
 '@ }
     @{ Name = 'Avg Champion Pit Rank'; Format = '0.0'; Expr = 'AVERAGEX(VALUES(dim_season[season]), [Champion Pit Rank])' }
     @{ Name = 'Champion Top-2 Crew Seasons'; Format = '0'; Expr = '0 + COUNTROWS(FILTER(VALUES(dim_season[season]), [Champion Pit Rank] <= 2))' }
-    @{ Name = 'Pit Team Title'; Expr = '"Average pit stop by team, " & MAX(dim_season[season]) & " - fastest at the top"' }
+    @{ Name = 'Pit Team Title'; Expr = '"Average pit stop by team, " & MAX(dim_season[season]) & " (fastest at the top)"' }
     @{ Name = 'Avg Pit Stop (latest season)'; Format = '0.00'; Expr = @'
 VAR y = MAX(dim_season[season])
 RETURN CALCULATE([Avg Pit Stop Duration (s)], dim_season[season] = y)
@@ -380,7 +380,7 @@ VAR cPre = CALCULATE([Champion Top-2 Crew Seasons], dim_season[is_post_cap] = FA
 VAR cPost = CALCULATE([Champion Top-2 Crew Seasons], dim_season[is_post_cap] = TRUE())
 RETURN SWITCH(TRUE(),
     n = 1, "In " & MIN(dim_season[season]) & " the champions, " & [Champion] & ", had the No. " & [Champion Pit Rank] & " pit crew; the fastest and slowest crews were " & FORMAT([Pit Crew Gap (s)], "0.00") & "s a stop apart.",
-    nPre > 0 && nPost > 0, "The champion's pit-crew edge has faded: before the cap the champion had a top-two crew in " & cPre & " of " & nPre & " seasons; under it, in " & cPost & " of " & nPost & ".",
+    nPre > 0 && nPost > 0, "The champion's pit crew advantage has faded. Before the cap the champion had a top-two crew in " & cPre & " of " & nPre & " seasons, and under the cap in " & cPost & " of " & nPost & ".",
     "In these seasons the champion had a top-two pit crew in " & [Champion Top-2 Crew Seasons] & " of " & n & ", and the fastest and slowest crews were " & FORMAT([Avg Pit Crew Gap (s)], "0.00") & "s a stop apart.")
 '@ }
     @{ Name = 'Pit Story'; Expr = @'
@@ -390,10 +390,10 @@ VAR postG = CALCULATE([Avg Pit Crew Gap (s)], dim_season[is_post_cap] = TRUE())
 VAR preR = CALCULATE([Avg Champion Pit Rank], dim_season[is_post_cap] = FALSE())
 VAR postR = CALCULATE([Avg Champion Pit Rank], dim_season[is_post_cap] = TRUE())
 RETURN
-    "Why pit stops? A stop is pure operations - people, rehearsal and equipment rather than car design - and most of that spending now counts against the cap. If money bought an operational edge, two things should happen under the cap: the gap between the slickest and slowest crews should narrow, and the richest teams should lose their automatic advantage." & nl &
+    "A pit stop depends on people, practice and equipment instead of car design, and most of that spending now counts against the cap. If money bought an advantage in the pits, the gap between the fastest and slowest crews should have narrowed under the cap and the richest teams should have lost their automatic advantage." & nl &
     "Across " & [Selection Seasons Text] & ", the fastest and slowest crews were on average " & FORMAT([Avg Pit Crew Gap (s)], "0.00") & " seconds a stop apart, and the champion's crew ranked " & FORMAT([Avg Champion Pit Rank], "0.0") & " on average (1 = fastest)." & nl &
     IF(NOT ISBLANK(preG) && NOT ISBLANK(postG),
-        "Before the cap the crew gap averaged " & FORMAT(preG, "0.00") & "s and the champion's crew ranked " & FORMAT(preR, "0.0") & "; under it, " & FORMAT(postG, "0.00") & "s and " & FORMAT(postR, "0.0") & ". The field has tightened a little, and half of the cap-era titles were won with only the third- or fourth-best crew - championship-winning operations are no longer something only the biggest budget can buy.",
+        "Before the cap the crew gap averaged " & FORMAT(preG, "0.00") & "s and the champion's crew ranked " & FORMAT(preR, "0.0") & ", and under the cap " & FORMAT(postG, "0.00") & "s and " & FORMAT(postR, "0.0") & ". The field has tightened a little, and half of the titles under the cap were won with only the third- or fourth-best crew, so the biggest budgets no longer guarantee the best pit crew.",
         "Clear the Era slicer to compare these seasons with the other side of 2021.")
 '@ }
 )
@@ -427,7 +427,7 @@ $pages = @()
 Set-Band $rpt $Band 'f1_band.png'
 
 # Cover
-# if there's a logo at assets\f1_logo.png it goes on the cover (not included - trademark)
+# if there's a logo at assets\f1_logo.png it goes on the cover (not included: trademark)
 $p = 'p0'; $script:Z = 0
 Add-ReportImage $rpt (Join-Path $PSScriptRoot 'assets\cover.png') 'f1_cover.png'
 $logo = $null
@@ -435,10 +435,10 @@ $logoFile = Join-Path $PSScriptRoot 'assets\f1_logo.png'
 if (Test-Path $logoFile) { Add-ReportImage $rpt $logoFile 'f1_logo.png'; $logo = 'f1_logo.png' }
 $v = Cover-Page -Prefix $p -ImageItem 'f1_cover.png' -PanelColor '#15151E' -KickerColor '#E10600' -LogoItem $logo `
     -Kicker 'Formula 1 and the cost cap, 2014-2026' `
-    -TitleText 'Did the budget cap make F1 a fair fight?' `
-    -SubtitleText 'In 2021 F1 capped team spending at $145m to end the era of financially dominant teams. Six seasons in, has it worked? Six tests, one verdict.' `
-    -Contents @('At the top: closer title fights?', 'Who can win: more winners, less concentration?', 'Pace: did the cars get closer?', 'Operations: did the pit-crew edge fade?', 'The rewards: are the points shared more fairly?', 'Team stories - then the verdict') `
-    -Footer 'Data: Jolpica F1 API - every result, qualifying session, pit stop and final standing, 2014-2026.' `
+    -TitleText 'The F1 budget cap, 2014-2026' `
+    -SubtitleText 'In 2021 F1 capped team spending at $145m to stop the richest teams dominating. This report compares six measures of competition before and after the cap.' `
+    -Contents @('Title fights', 'Race winners and points concentration', 'Qualifying pace', 'Pit stops', 'How the points are shared', 'Team by team, and a summary') `
+    -Footer 'Data from the Jolpica F1 API: every result, qualifying session, pit stop and final standing, 2014-2026.' `
     -Cards @(
         , @($fcs, 'Cover Title Margin Shift', "Avg title-winning margin, before $([char]0x2192) after cap", $C.Ink)
         , @($fcs, 'Cover Biggest Title Margin', 'Biggest title margin: Red Bull 2023, post-cap', $C.Amber)
@@ -448,7 +448,7 @@ $pages += @{ Name = 'p0_cover'; DisplayName = 'Cover'; Visuals = $v }
 
 # Chapter 1: at the top
 $p = 'p1'; $script:Z = 0
-$v = Page-Chrome $p "Title fights got closer - but dominance hasn't gone away" 'Points gap between champion and runner-up in the constructors'' championship. Grey = before the cap, red = under it.' $src (Era-Only $p $fcs 'Has Standings') $Band 'LAP 1/6   At the top'
+$v = Page-Chrome $p "Title fights got closer, although one team can still dominate a season" 'Points gap between champion and runner-up in the constructors'' championship. Grey is before the cap and red is under it.' $src (Era-Only $p $fcs 'Has Standings') $Band '1 of 6   Title fights'
 $v += Card-Row $p @(
     , @($fcs, 'Avg Title Margin', 'Avg title-winning margin (pts)', $C.Ink)
     , @($fcs, 'Closest Title Fight', 'Closest title fight (pts)', $C.Green, 18)
@@ -457,11 +457,11 @@ $v += Card-Row $p @(
 )
 $v += Era-Columns "${p}_chart" @(20, 186, $chartW, 500) $fcs 'Title Margin (pts)' 'Title margin (pts)' 'Champion vs runner-up, constructor points'
 $v += Story-Panel $p $fcs 'Title Headline' 'Title Story' 'Title margin = the champion''s final constructors'' points minus the runner-up''s. The constructors'' championship adds up both of a team''s cars. The cap limited performance spending to $145m from 2021 ($140m in 2022, $135m from 2023). Points totals grow with the number of races, and 2026 is a partial season.'
-$pages += @{ Name = 'p1_title_fights'; DisplayName = '1 Title Fights'; Visuals = $v }
+$pages += @{ Name = 'p1_title_fights'; DisplayName = '1 Title fights'; Visuals = $v }
 
 # Chapter 2: who can win
 $p = 'p2'; $script:Z = 0
-$v = Page-Chrome $p 'More teams win races, and points are shared a little more evenly' 'Top: points concentration (HHI, lower = more even). Bottom: different teams winning at least one race.' $src (Era-Only $p $fcs 'Has Standings') $Band 'LAP 2/6   Who can win'
+$v = Page-Chrome $p 'More teams win races, and the points are shared a little more evenly' 'Top: points concentration (HHI, lower = more even). Bottom: different teams winning at least one race.' $src (Era-Only $p $fcs 'Has Standings') $Band '2 of 6   Race winners'
 $v += Card-Row $p @(
     , @($fcs, 'Avg HHI', 'Avg points concentration (HHI)', $C.Ink)
     , @($fcs, 'Equal Teams Card', 'Equivalent number of equal teams', $C.Ink, 20)
@@ -490,11 +490,11 @@ $v += New-Visual "${p}_win" 'clusteredColumnChart' @(20, 441, $chartW, 245) `
     }) `
     -Container @{ title = (Title 'Different teams winning at least one race') }
 $v += Story-Panel $p $fcs 'Winners Headline' 'Winners Story' 'HHI = add up the square of each team''s percentage share of the season''s points. 10,000 means one team scored everything; ten equal teams would give 1,000. Regulators call 1,500-2,500 "moderately concentrated" and over 2,500 "highly concentrated". 10,000 / HHI = the number of equally strong teams that would give the same score.'
-$pages += @{ Name = 'p2_who_can_win'; DisplayName = '2 Who Can Win'; Visuals = $v }
+$pages += @{ Name = 'p2_who_can_win'; DisplayName = '2 Race winners'; Visuals = $v }
 
 # Chapter 3: pace
 $p = 'p3'; $script:Z = 0
-$v = Page-Chrome $p 'The clearest change: the cars got closer on raw pace' 'Top: slowest team''s qualifying gap to the fastest, % of lap. Bottom: every team''s gap in the latest selected season.' $src (Season-Only $p $fcs 'Has Standings') $Band 'LAP 3/6   Pace'
+$v = Page-Chrome $p 'The cars have got closer on qualifying pace' 'Top: slowest team''s qualifying gap to the fastest, % of lap. Bottom: every team''s gap in the latest selected season.' $src (Season-Only $p $fcs 'Has Standings') $Band '3 of 6   Qualifying pace'
 $v += Card-Row $p @(
     , @('fact_qualifying', 'Qualifying Spread %', 'Avg gap, slowest to fastest team', $C.Amber)
     , @('fact_qualifying', 'Pace Spread Seconds', 'On a 90-second lap', $C.Ink, 20)
@@ -510,12 +510,12 @@ $v += New-Visual "${p}_teams" 'clusteredBarChart' @(20, 344, $chartW, 342) `
         labels       = (Props @{ show = (L $true); color = (Solid $C.Ink); fontSize = (L 8D); labelPrecision = (L 2L) })
     }) `
     -Container @{ title = (Title -MeasureTable 'fact_qualifying' -Measure 'Pace Team Title') }
-$v += Story-Panel $p 'fact_qualifying' 'Pace Headline' 'Pace Story' 'For each race weekend: (slowest team''s best qualifying lap - fastest team''s) / fastest team''s lap, averaged over the weekends selected. A percentage makes a 70-second lap at Monaco and a 105-second lap at Spa comparable. Laps where no time was set are excluded.'
-$pages += @{ Name = 'p3_pace'; DisplayName = '3 Pace'; Visuals = $v }
+$v += Story-Panel $p 'fact_qualifying' 'Pace Headline' 'Pace Story' 'For each race weekend, this is (slowest team''s best qualifying lap minus the fastest team''s) divided by the fastest team''s lap, averaged over the weekends selected. A percentage makes a 70-second lap at Monaco and a 105-second lap at Spa comparable. Laps where no time was set are excluded.'
+$pages += @{ Name = 'p3_pace'; DisplayName = '3 Qualifying pace'; Visuals = $v }
 
 # Chapter 4: operations
 $p = 'p4'; $script:Z = 0
-$v = Page-Chrome $p "Off the track too: the champion's pit-crew edge has faded" 'Top: fastest-to-slowest pit crew gap by season. Bottom: average stop by team in the latest selected season.' $src (Season-Only $p 'fact_pitstops' 'Pit Has Data') $Band 'LAP 4/6   Operations'
+$v = Page-Chrome $p "The champion's pit crew advantage has faded" 'Top: fastest-to-slowest pit crew gap by season. Bottom: average stop by team in the latest selected season.' $src (Season-Only $p 'fact_pitstops' 'Pit Has Data') $Band '4 of 6   Pit stops'
 $v += Card-Row $p @(
     , @('fact_pitstops', 'Avg Pit Crew Gap (s)', 'Fastest-to-slowest crew gap', $C.Ink)
     , @('fact_pitstops', 'Avg Champion Pit Rank', "Champion's pit crew, avg rank", $C.Amber)
@@ -531,12 +531,12 @@ $v += New-Visual "${p}_teams" 'clusteredBarChart' @(20, 344, $chartW, 342) `
         labels       = (Props @{ show = (L $true); color = (Solid $C.Ink); fontSize = (L 8D); labelPrecision = (L 2L) })
     }) `
     -Container @{ title = (Title -MeasureTable 'fact_pitstops' -Measure 'Pit Team Title') }
-$v += Story-Panel $p 'fact_pitstops' 'Pit Headline' 'Pit Story' 'Pit stop time = pit-lane entry to exit (most of it is driving at the pit-lane speed limit), averaged per team; stops of 60 seconds or more - penalties, repairs, red flags - are excluded. Every team stops at the same tracks each season, so comparisons within a season are fair. Champion''s crew rank: 1 = the fastest crew that season.'
-$pages += @{ Name = 'p4_operations'; DisplayName = '4 Operations'; Visuals = $v }
+$v += Story-Panel $p 'fact_pitstops' 'Pit Headline' 'Pit Story' 'Pit stop time = pit-lane entry to exit (most of it is driving at the pit-lane speed limit), averaged per team; stops of 60 seconds or more (penalties, repairs and red flags) are excluded. Every team stops at the same tracks each season, so comparisons within a season are fair. Champion''s crew rank: 1 = the fastest crew that season.'
+$pages += @{ Name = 'p4_operations'; DisplayName = '4 Pit stops'; Visuals = $v }
 
 # Chapter 5: the rewards
 $p = 'p5'; $script:Z = 0
-$v = Page-Chrome $p 'But the rewards still go to the front' 'Top: each season''s points split by team, in team colours. Bottom: lowest scorer''s points as a share of the champion''s.' $src (Era-Only $p $fcs 'Has Standings') $Band 'LAP 5/6   The rewards'
+$v = Page-Chrome $p 'The top teams still take most of the points' 'Top: each season''s points split by team, in team colours. Bottom: lowest scorer''s points as a share of the champion''s.' $src (Era-Only $p $fcs 'Has Standings') $Band '5 of 6   Points'
 $v += Card-Row $p @(
     , @($fcs, 'Avg Top 3 Share', 'Points won by the top three teams', $C.Amber)
     , @($fcs, 'Lowest Scorer Share', "Lowest scorer vs champion's points", $C.Red)
@@ -563,7 +563,7 @@ $v += New-Visual "${p}_split" 'hundredPercentStackedColumnChart' @(20, 186, $cha
     -Container @{ title = (Title 'Each season''s points, split by team (hover for team and share)') }
 $v += Era-Columns "${p}_last" @(20, 441, $chartW, 245) $fcs 'Lowest Scorer Share (season)' 'Lowest scorer vs champion' "Lowest scorer's points as a share of the champion's" @{ ValueStart = 0 }
 $v += Story-Panel $p $fcs 'Points Headline' 'Points Story' 'Top-three share = points won by the three highest-scoring teams / all constructors'' points that season. Lowest scorer = the lowest-placed team that scored at all; teams on zero points are left out so one pointless team does not define the back. Points go to the top 10 finishers only (25-18-15-12-10-8-6-4-2-1).'
-$pages += @{ Name = 'p5_rewards'; DisplayName = '5 The Rewards'; Visuals = $v }
+$pages += @{ Name = 'p5_rewards'; DisplayName = '5 Points'; Visuals = $v }
 
 # Chapter 6: team stories
 $p = 'p6'; $script:Z = 0
@@ -571,7 +571,7 @@ $slicers = Header-Slicers @(
     , @("${p}_slicer_season", 'dim_season', 'season', 'Season', $fcs, 'Team Has Standings')
     , @("${p}_slicer_team", 'dim_constructor', 'constructor_name', 'Team', $fcs, 'Team Has Standings', @('McLaren'), $true)
 )
-$v = Page-Chrome $p 'Team by team: who rose and who fell under the cap' 'Final constructors'' position (top) and points (bottom) by season - McLaren by default; choose any team.' $src $slicers $Band 'LAP 6/6   Team stories'
+$v = Page-Chrome $p 'How each team has done under the cap' 'Final constructors'' position (top) and points (bottom) by season. McLaren is shown by default, and you can choose any team.' $src $slicers $Band '6 of 6   Teams'
 $v += Card-Row $p @(
     , @($fcs, 'Selected Team', 'Team shown', $C.Ink, 20)
     , @($fcs, 'Final Position', 'Best finish', $C.Green)
@@ -595,13 +595,13 @@ $v += New-Visual "${p}_pts" 'clusteredColumnChart' @(20, 496, $chartW, 190) `
     }) `
     -Container @{ title = (Title 'Constructors'' championship points') }
 $v += Story-Panel $p $fcs 'Team Headline' 'Team Story' 'Final position = place in the constructors'' championship at the end of the season (10-11 teams, so P10 or P11 is last). Points grow with the number of races (17 to 24 a season) and 2026 is partial, so compare positions rather than raw points across years.'
-$pages += @{ Name = 'p6_team_stories'; DisplayName = '6 Team Stories'; Visuals = $v }
+$pages += @{ Name = 'p6_team_stories'; DisplayName = '6 Teams'; Visuals = $v }
 
 # Verdict
 $p = 'p7'; $script:Z = 0
 $G = '#1E8E3E'; $A = '#D98A1C'; $N = '#8A9099'
-$v = Verdict-Page -Prefix $p -Kicker 'CHEQUERED FLAG' -TitleText 'Closer at the front, not yet fairer at the back' `
-    -SubtitleText 'Every test from the six chapters, before the cap (2014-20) and under it (2021-26). Values are season averages.' -Footer $src `
+$v = Verdict-Page -Prefix $p -Kicker 'SUMMARY' -TitleText 'Closer at the front, with little change at the back' `
+    -SubtitleText 'The measures from the six sections, before the cap (2014-20) and under it (2021-26), as season averages.' -Footer $src `
     -Rows @(
         , @($fcs, 'V Champions', 'Different champions', 'How many different teams won the constructors'' title in each era.', 'Changed', $G)
         , @($fcs, 'V Title Margin', 'Title-winning margin', 'Average points gap between champion and runner-up.', 'Slightly closer', $A)
@@ -612,13 +612,13 @@ $v = Verdict-Page -Prefix $p -Kicker 'CHEQUERED FLAG' -TitleText 'Closer at the 
         , @($fcs, 'V Top 3 Share', 'Points won by the top three', 'Share of all points taken by the three best teams.', 'Barely moved', $N)
     ) `
     -Takeaways @(
-        , @('Dominance became temporary', 'Mercedes won eight constructors'' titles in a row (2014-2021). Since then the title has passed between Red Bull, McLaren and Mercedes. But the cap has not made dominance impossible: Red Bull''s 2023 title, won by 451 points, was the most one-sided season of all.')
-        , @('The cars got closer', 'The clearest effect is on raw speed. The slowest team''s qualifying deficit shrank by about a third. The 2022 rule overhaul pushed the same way, so the cap cannot take all the credit.')
-        , @('Money no longer buys the best crew', 'Before the cap the champion had a top-two pit crew in six of seven seasons. Under the cap, half the titles were won with only the third- or fourth-best crew - operational excellence is more evenly spread.')
-        , @('The rewards have not spread out', 'The top three teams still take around 70% of all points, and the back of the grid scores almost nothing, because points only go to the top ten finishers.')
-        , @('So, did it work?', 'Partly. The cap has made F1 less predictable at the front and closer on pace, but not yet fairer for the teams at the back. Six seasons is a short record, and 2026 is incomplete and brings new rules - these are trends worth re-checking as more seasons arrive.')
+        , @('No team has dominated for long', 'Mercedes won eight constructors'' titles in a row (2014-2021), and since then the title has passed between Red Bull, McLaren and Mercedes. A team can still dominate a single season, though, and Red Bull''s 2023 title, won by 451 points, was the most one-sided of all.')
+        , @('The cars got closer', 'The clearest change is in qualifying, where the slowest team''s deficit shrank by about a third. The 2022 rule changes pushed the same way, so not all of it is down to the cap.')
+        , @('The biggest budgets no longer guarantee the best pit crew', 'Before the cap the champion had a top-two pit crew in six of seven seasons, and under the cap half the titles have been won with only the third- or fourth-best crew.')
+        , @('The points are still concentrated at the top', 'The top three teams still take around 70% of all points, and the back of the grid scores almost nothing, because points only go to the top ten finishers.')
+        , @('Overall', 'The cap has made F1 less predictable at the front and closer on pace, but it has made little difference for the teams at the back. Six seasons is a short record, and 2026 is incomplete and brings new rules, so these trends are worth checking again as more seasons are added.')
     )
-$pages += @{ Name = 'p7_verdict'; DisplayName = 'Verdict'; Visuals = $v }
+$pages += @{ Name = 'p7_verdict'; DisplayName = 'Summary'; Visuals = $v }
 
 Write-Report $rpt $pages $args[0]
 "F1 dashboard written: $($pages.Count) pages"

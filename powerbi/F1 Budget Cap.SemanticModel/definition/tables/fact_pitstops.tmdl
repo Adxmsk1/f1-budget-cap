@@ -71,7 +71,7 @@ table fact_pitstops
 			VAR cPost = CALCULATE([Champion Top-2 Crew Seasons], dim_season[is_post_cap] = TRUE())
 			RETURN SWITCH(TRUE(),
 			    n = 1, "In " & MIN(dim_season[season]) & " the champions, " & [Champion] & ", had the No. " & [Champion Pit Rank] & " pit crew; the fastest and slowest crews were " & FORMAT([Pit Crew Gap (s)], "0.00") & "s a stop apart.",
-			    nPre > 0 && nPost > 0, "The champion's pit-crew edge has faded: before the cap the champion had a top-two crew in " & cPre & " of " & nPre & " seasons; under it, in " & cPost & " of " & nPost & ".",
+			    nPre > 0 && nPost > 0, "The champion's pit crew advantage has faded. Before the cap the champion had a top-two crew in " & cPre & " of " & nPre & " seasons, and under the cap in " & cPost & " of " & nPost & ".",
 			    "In these seasons the champion had a top-two pit crew in " & [Champion Top-2 Crew Seasons] & " of " & n & ", and the fastest and slowest crews were " & FORMAT([Avg Pit Crew Gap (s)], "0.00") & "s a stop apart.")
 		lineageTag: d0234ee8-1a18-49b1-b691-10382bc8e24d
 
@@ -82,10 +82,10 @@ table fact_pitstops
 			VAR preR = CALCULATE([Avg Champion Pit Rank], dim_season[is_post_cap] = FALSE())
 			VAR postR = CALCULATE([Avg Champion Pit Rank], dim_season[is_post_cap] = TRUE())
 			RETURN
-			    "Why pit stops? A stop is pure operations - people, rehearsal and equipment rather than car design - and most of that spending now counts against the cap. If money bought an operational edge, two things should happen under the cap: the gap between the slickest and slowest crews should narrow, and the richest teams should lose their automatic advantage." & nl &
+			    "A pit stop depends on people, practice and equipment instead of car design, and most of that spending now counts against the cap. If money bought an advantage in the pits, the gap between the fastest and slowest crews should have narrowed under the cap and the richest teams should have lost their automatic advantage." & nl &
 			    "Across " & [Selection Seasons Text] & ", the fastest and slowest crews were on average " & FORMAT([Avg Pit Crew Gap (s)], "0.00") & " seconds a stop apart, and the champion's crew ranked " & FORMAT([Avg Champion Pit Rank], "0.0") & " on average (1 = fastest)." & nl &
 			    IF(NOT ISBLANK(preG) && NOT ISBLANK(postG),
-			        "Before the cap the crew gap averaged " & FORMAT(preG, "0.00") & "s and the champion's crew ranked " & FORMAT(preR, "0.0") & "; under it, " & FORMAT(postG, "0.00") & "s and " & FORMAT(postR, "0.0") & ". The field has tightened a little, and half of the cap-era titles were won with only the third- or fourth-best crew - championship-winning operations are no longer something only the biggest budget can buy.",
+			        "Before the cap the crew gap averaged " & FORMAT(preG, "0.00") & "s and the champion's crew ranked " & FORMAT(preR, "0.0") & ", and under the cap " & FORMAT(postG, "0.00") & "s and " & FORMAT(postR, "0.0") & ". The field has tightened a little, and half of the titles under the cap were won with only the third- or fourth-best crew, so the biggest budgets no longer guarantee the best pit crew.",
 			        "Clear the Era slicer to compare these seasons with the other side of 2021.")
 		lineageTag: 61563b34-71b9-439e-8b4a-4d1df009e208
 

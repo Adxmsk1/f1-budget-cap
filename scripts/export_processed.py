@@ -1,4 +1,4 @@
-# star schema out of f1.duckdb into data/processed - the csvs power bi loads.
+# star schema out of f1.duckdb into data/processed: the csvs power bi loads.
 # every query has an order by so re-running gives identical files (and a clean git diff)
 
 from pathlib import Path

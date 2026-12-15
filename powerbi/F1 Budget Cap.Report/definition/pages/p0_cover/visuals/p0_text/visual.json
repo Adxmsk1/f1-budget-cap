@@ -44,7 +44,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Did the budget cap make F1 a fair fight?",
+                                                                                                                      "value":  "The F1 budget cap, 2014-2026",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "DIN",
                                                                                                                                         "fontSize":  "30pt",
@@ -69,7 +69,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "In 2021 F1 capped team spending at $145m to end the era of financially dominant teams. Six seasons in, has it worked? Six tests, one verdict.",
+                                                                                                                      "value":  "In 2021 F1 capped team spending at $145m to stop the richest teams dominating. This report compares six measures of competition before and after the cap.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "13pt",
@@ -115,7 +115,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "At the top: closer title fights?",
+                                                                                                                      "value":  "Title fights",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -136,7 +136,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "Who can win: more winners, less concentration?",
+                                                                                                                      "value":  "Race winners and points concentration",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -157,7 +157,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "Pace: did the cars get closer?",
+                                                                                                                      "value":  "Qualifying pace",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -178,7 +178,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "Operations: did the pit-crew edge fade?",
+                                                                                                                      "value":  "Pit stops",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -199,7 +199,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "The rewards: are the points shared more fairly?",
+                                                                                                                      "value":  "How the points are shared",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -220,7 +220,7 @@
                                                                                                                                     }
                                                                                                                   },
                                                                                                                   {
-                                                                                                                      "value":  "Team stories - then the verdict",
+                                                                                                                      "value":  "Team by team, and a summary",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "12pt",
@@ -244,7 +244,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Data: Jolpica F1 API - every result, qualifying session, pit stop and final standing, 2014-2026.",
+                                                                                                                      "value":  "Data from the Jolpica F1 API: every result, qualifying session, pit stop and final standing, 2014-2026.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "9pt",

@@ -19,7 +19,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Dominance became temporary",
+                                                                                                                      "value":  "No team has dominated for long",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "11pt",
@@ -32,7 +32,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Mercedes won eight constructors\u0027 titles in a row (2014-2021). Since then the title has passed between Red Bull, McLaren and Mercedes. But the cap has not made dominance impossible: Red Bull\u0027s 2023 title, won by 451 points, was the most one-sided season of all.",
+                                                                                                                      "value":  "Mercedes won eight constructors\u0027 titles in a row (2014-2021), and since then the title has passed between Red Bull, McLaren and Mercedes. A team can still dominate a single season, though, and Red Bull\u0027s 2023 title, won by 451 points, was the most one-sided of all.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "9.5pt",
@@ -69,7 +69,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "The clearest effect is on raw speed. The slowest team\u0027s qualifying deficit shrank by about a third. The 2022 rule overhaul pushed the same way, so the cap cannot take all the credit.",
+                                                                                                                      "value":  "The clearest change is in qualifying, where the slowest team\u0027s deficit shrank by about a third. The 2022 rule changes pushed the same way, so not all of it is down to the cap.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "9.5pt",
@@ -93,7 +93,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Money no longer buys the best crew",
+                                                                                                                      "value":  "The biggest budgets no longer guarantee the best pit crew",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "11pt",
@@ -106,7 +106,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Before the cap the champion had a top-two pit crew in six of seven seasons. Under the cap, half the titles were won with only the third- or fourth-best crew - operational excellence is more evenly spread.",
+                                                                                                                      "value":  "Before the cap the champion had a top-two pit crew in six of seven seasons, and under the cap half the titles have been won with only the third- or fourth-best crew.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "9.5pt",
@@ -130,7 +130,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "The rewards have not spread out",
+                                                                                                                      "value":  "The points are still concentrated at the top",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "11pt",
@@ -167,7 +167,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "So, did it work?",
+                                                                                                                      "value":  "Overall",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "11pt",
@@ -180,7 +180,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Partly. The cap has made F1 less predictable at the front and closer on pace, but not yet fairer for the teams at the back. Six seasons is a short record, and 2026 is incomplete and brings new rules - these are trends worth re-checking as more seasons arrive.",
+                                                                                                                      "value":  "The cap has made F1 less predictable at the front and closer on pace, but it has made little difference for the teams at the back. Six seasons is a short record, and 2026 is incomplete and brings new rules, so these trends are worth checking again as more seasons are added.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "9.5pt",

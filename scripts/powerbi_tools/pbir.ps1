@@ -318,7 +318,7 @@ function Cover-Page {
     $v
 }
 
-# other cover style - title straight on the photo, numbers + contents in a band along the bottom
+# other cover style: title straight on the photo, numbers + contents in a band along the bottom
 function Cover-Page-Band {
     param($Prefix, $ImageItem, $Kicker, $TitleText, $SubtitleText, [string[]]$Contents, $BandColor, $KickerColor, [object[]]$Stats, $Footer)
     $v = @()
@@ -382,7 +382,7 @@ function Header-Slicers([object[]]$specs) {
         New-Slicer $s[0] @($xs[$i], 14, 200, 60) $s[1] $s[2] $s[3] -HasData @($s[4], $s[5]) -Selected $sel -Single:$single
     }
 }
-# story panel on the right - headline + paragraph measures that follow the slicers, and a method note
+# story panel on the right: headline + paragraph measures that follow the slicers, and a method note
 function Story-Panel($p, $table, $headMeasure, $bodyMeasure, [string]$note) {
     $x = 636; $y = 186; $w = 624; $h = 500
     $inner = $w - 28
@@ -398,7 +398,7 @@ function Story-Panel($p, $table, $headMeasure, $bodyMeasure, [string]$note) {
     $out
 }
 
-# last page - before/after scorecard on the left, takeaways on the right
+# last page: before/after scorecard on the left, takeaways on the right
 function Verdict-Page {
     param($Prefix, $Kicker, $TitleText, $SubtitleText, $Footer, [object[]]$Rows, [object[]]$Takeaways, $ValueHeader = 'BEFORE  >  UNDER THE CAP', $HeaderY = 94)
     # Rows: @(table, measure, metric, explanation, verdict, chipColour)

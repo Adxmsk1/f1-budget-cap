@@ -19,7 +19,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "For each race weekend: (slowest team\u0027s best qualifying lap - fastest team\u0027s) / fastest team\u0027s lap, averaged over the weekends selected. A percentage makes a 70-second lap at Monaco and a 105-second lap at Spa comparable. Laps where no time was set are excluded.",
+                                                                                                                      "value":  "For each race weekend, this is (slowest team\u0027s best qualifying lap minus the fastest team\u0027s) divided by the fastest team\u0027s lap, averaged over the weekends selected. A percentage makes a 70-second lap at Monaco and a 105-second lap at Spa comparable. Laps where no time was set are excluded.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "8pt",

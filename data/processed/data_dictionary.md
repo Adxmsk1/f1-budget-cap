@@ -1,7 +1,7 @@
-# Data dictionary - F1 budget cap
+# Data dictionary for the F1 budget cap project
 
-From the [Jolpica F1 API](https://api.jolpi.ca/ergast/f1) (the replacement for the old Ergast API). Every season
-2014-2026.
+All tables come from the [Jolpica F1 API](https://api.jolpi.ca/ergast/f1), which replaced the old Ergast API, and
+cover every season from 2014 to 2026.
 
 ## dim_season.csv
 | Column | Type | Notes |
@@ -12,7 +12,7 @@ From the [Jolpica F1 API](https://api.jolpi.ca/ergast/f1) (the replacement for t
 | num_races | int | rounds that season (17 in 2020 because of COVID; 17 so far in 2026) |
 
 ## dim_driver.csv / dim_constructor.csv / dim_race.csv
-Lookups: driver code and name, team name, and race name/circuit/date for each round.
+Lookup tables for the driver code and name, the team name, and the race name, circuit and date for each round.
 
 ## fact_results.csv
 One row per driver per race, classified finishers only (DNS/DNQ have no finishing position to compare).
@@ -48,13 +48,13 @@ One row per stop.
 | lap, stop | int | lap number, and which stop it was for that driver |
 | duration_sec | float | a few (e.g. 2016 Australian GP) come through as M:SS.sss and get converted. Nine stops between 2016 and 2025 have no time in the source and are left blank (the data checks flag it if this goes above 10) |
 
-Stops of 60 seconds or more are left out of the pit crew comparison (but kept in this file) - at that length it's a
-penalty or a repair, not a tyre change.
+Stops of 60 seconds or more are left out of the pit crew comparison, because a stop that long is a penalty or a
+repair, but they are kept in this file.
 
 ## fact_constructor_standings.csv / fact_driver_standings.csv
 Final standings each season. A few one-off stand-in drivers (André Lotterer at Spa 2014, Jenson Button at Monaco
 2017) have no position in the source, so it's left blank.
 
 ## Gaps
-- Pit stop data isn't there for every race. Missing races just have no rows.
-- 2026 isn't finished (17 rounds so far), so treat it as the season to date.
+- Pit stop data isn't available for every race, and races without it simply have no rows.
+- The 2026 season isn't finished (17 rounds so far), so its figures are for the season to date.

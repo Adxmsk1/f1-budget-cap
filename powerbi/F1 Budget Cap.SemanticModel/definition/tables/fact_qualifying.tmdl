@@ -63,9 +63,9 @@ table fact_qualifying
 			VAR postQ = [Post-Cap Avg Qualifying Spread]
 			VAR q = [Qualifying Spread %]
 			RETURN SWITCH(TRUE(),
-			    n = 1, "In " & MIN(dim_season[season]) & " the slowest team qualified " & FORMAT(q, "0.00%") & " - about " & FORMAT(q * 90, "0.0") & " seconds a lap - behind the fastest.",
-			    NOT ISBLANK(preQ) && NOT ISBLANK(postQ), "The clearest change: the slowest team's qualifying deficit shrank from " & FORMAT(preQ, "0.00%") & " to " & FORMAT(postQ, "0.00%") & " of a lap - roughly " & FORMAT(preQ * 90, "0.0") & "s to " & FORMAT(postQ * 90, "0.0") & "s on a 90-second lap.",
-			    "In these seasons the slowest team qualified " & FORMAT(q, "0.00%") & " - about " & FORMAT(q * 90, "0.0") & " seconds a lap - behind the fastest.")
+			    n = 1, "In " & MIN(dim_season[season]) & " the slowest team qualified " & FORMAT(q, "0.00%") & ", or about " & FORMAT(q * 90, "0.0") & " seconds a lap, behind the fastest.",
+			    NOT ISBLANK(preQ) && NOT ISBLANK(postQ), "This is the clearest change. The slowest team's qualifying deficit shrank from " & FORMAT(preQ, "0.00%") & " to " & FORMAT(postQ, "0.00%") & " of a lap, or roughly " & FORMAT(preQ * 90, "0.0") & "s to " & FORMAT(postQ * 90, "0.0") & "s on a 90-second lap.",
+			    "In these seasons the slowest team qualified " & FORMAT(q, "0.00%") & ", or about " & FORMAT(q * 90, "0.0") & " seconds a lap, behind the fastest.")
 		lineageTag: 247902c3-ea35-484d-bf6a-ff95af274183
 
 	measure 'Pace Story' =
@@ -74,10 +74,10 @@ table fact_qualifying
 			VAR postQ = [Post-Cap Avg Qualifying Spread]
 			VAR has26 = CONTAINS(VALUES(dim_season[season]), dim_season[season], 2026)
 			RETURN
-			    "Results depend on reliability, strategy and luck, but qualifying is the purest test of car speed: every team does its fastest possible lap, on the same track, on the same day. If the cap stopped rich teams buying extra performance, the field's pace should bunch up." & nl &
-			    "Across " & [Selection Seasons Text] & ", the slowest team was on average " & FORMAT([Qualifying Spread %], "0.00%") & " slower than the fastest - about " & FORMAT([Qualifying Spread %] * 90, "0.0") & " seconds on a 90-second lap. The tightest season was " & [Tightest Qualifying Season] & "." &
+			    "Race results depend on reliability, strategy and luck, so qualifying is a better test of car speed, since every team sets its fastest possible lap on the same track on the same day. If the cap stopped rich teams buying extra performance, the field's pace should have bunched up." & nl &
+			    "Across " & [Selection Seasons Text] & ", the slowest team was on average " & FORMAT([Qualifying Spread %], "0.00%") & " slower than the fastest, or about " & FORMAT([Qualifying Spread %] * 90, "0.0") & " seconds on a 90-second lap. The tightest season was " & [Tightest Qualifying Season] & "." &
 			    IF(NOT ISBLANK(preQ) && NOT ISBLANK(postQ), " That gap fell by about " & FORMAT(1 - DIVIDE(postQ, preQ), "0%") & " once the cap arrived.", "") & nl &
-			    "One caution: 2022 also brought the biggest technical rule change in decades, designed to let cars race closely. The cap and the new rules pushed in the same direction, so their effects cannot be fully separated." &
+			    "2022 also brought the biggest technical rule change in decades, which was designed to let cars race more closely. The cap and the new rules pushed in the same direction, so their effects cannot be fully separated." &
 			    IF(has26, " 2026 brought another rule overhaul and a brand-new team, Cadillac, which is why the gap jumped back up.", "")
 		lineageTag: 48a9af86-a50f-4b8a-9b72-65d692be0684
 

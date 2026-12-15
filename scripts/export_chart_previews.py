@@ -1,4 +1,4 @@
-# quick static png versions of the main charts (matplotlib), handy before the pbi pages exist
+# static png versions of the main charts (matplotlib), useful before the power bi pages exist
 
 from pathlib import Path
 
@@ -55,7 +55,7 @@ def main():
     ax.bar(margin.season.astype(str), margin.margin, color=colors, zorder=3)
     ax.axvline(6.5, color=BAD, linewidth=1.2, linestyle="--")
     ax.text(6.6, ax.get_ylim()[1] * 0.92, "Budget cap\nstarts 2021", fontsize=9, color=BAD)
-    style_ax(fig, ax, "Did the budget cap close the championship fight?",
+    style_ax(fig, ax, "Title-winning margin before and after the budget cap",
              "Points gap between 1st and 2nd in the final constructor standings")
     fig.savefig(OUT_DIR / "01_championship_margin.png", dpi=150)
     plt.close(fig)
@@ -73,7 +73,7 @@ def main():
     for x, y in zip(mcl.season.astype(str), mcl.position):
         ax.annotate(f"P{y}", (x, y), textcoords="offset points", xytext=(0, -14 if y < 5 else 8),
                     ha="center", fontsize=8.5, color=MUTED)
-    style_ax(fig, ax, "McLaren: 9th to back-to-back champions",
+    style_ax(fig, ax, "McLaren's constructors' championship position",
              "Final constructor championship position, by season")
     fig.savefig(OUT_DIR / "02_mclaren_trajectory.png", dpi=150)
     plt.close(fig)
@@ -91,7 +91,7 @@ def main():
     colors = [GOOD if i < 3 else (BAD if i >= len(pits) - 3 else MUTED) for i in range(len(pits))]
     ax.barh(pits.constructor_id[::-1], pits.avg_dur[::-1], color=colors[::-1], zorder=3)
     ax.set_xlim(23, pits.avg_dur.max() + 0.5)
-    style_ax(fig, ax, "The pit crew league table",
+    style_ax(fig, ax, "Average pit stop by team under the cap",
              "Average pit stop duration, post-cap era (2021-2026), stops under 60s only")
     fig.subplots_adjust(left=0.18)
     fig.savefig(OUT_DIR / "03_pit_crew_league_table.png", dpi=150)
@@ -122,8 +122,8 @@ def main():
     ax2.set_axisbelow(True)
     ax2.tick_params(length=0, axis="x", rotation=90)
 
-    fig.suptitle("Market concentration, two ways", fontsize=14, fontweight="bold", color=INK, x=0.02, y=0.98, ha="left")
-    fig.text(0.02, 0.90, "Herfindahl-Hirschman Index on points share (left) vs. how many teams actually won a race (right)",
+    fig.suptitle("How concentrated the points and race wins are", fontsize=14, fontweight="bold", color=INK, x=0.02, y=0.98, ha="left")
+    fig.text(0.02, 0.90, "Herfindahl-Hirschman Index on each team's share of the points (left) and the number of teams that won a race (right)",
               fontsize=10, color=MUTED, ha="left")
     fig.subplots_adjust(top=0.78, bottom=0.18, wspace=0.25)
     fig.savefig(OUT_DIR / "04_hhi_and_winners.png", dpi=150)
@@ -139,7 +139,7 @@ def main():
     ax.set_ylim(90, 101)
     ax.yaxis.set_major_formatter(mticker.PercentFormatter())
     ax.axvline(6.5, color=INK, linewidth=1, linestyle="--", alpha=0.4)
-    style_ax(fig, ax, "What the cap DIDN'T fix: the back of the grid",
+    style_ax(fig, ax, "Gap between the top and bottom teams",
              "Gap between the top and bottom constructor's points, as % of the leader's total")
     fig.savefig(OUT_DIR / "05_fastest_to_slowest_gap.png", dpi=150)
     plt.close(fig)

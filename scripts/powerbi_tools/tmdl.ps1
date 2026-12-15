@@ -1,4 +1,4 @@
-# add measures / columns / relationships to the TMDL. fine to run again - measures get replaced,
+# add measures / columns / relationships to the TMDL. fine to run again: measures get replaced,
 # columns and relationships that are already there get skipped
 
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)

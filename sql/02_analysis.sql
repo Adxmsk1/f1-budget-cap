@@ -1,4 +1,4 @@
--- F1 cost cap - did it make it a fair fight? 2014-20 before the cap, 2021-26 under it.
+-- Analysis queries for the F1 cost cap project: 2014-20 is before the cap and 2021-26 is under it.
 -- each query has an '-- @name:' tag so run_analysis.py can pick them out
 
 -- @name: championship_margin_by_season

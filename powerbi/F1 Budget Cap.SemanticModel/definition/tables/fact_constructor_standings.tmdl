@@ -80,8 +80,8 @@ table fact_constructor_standings
 			VAR postC = CALCULATE([Different Champions], dim_season[is_post_cap] = TRUE())
 			RETURN SWITCH(TRUE(),
 			    n = 1, [Champion] & " won the " & MIN(dim_season[season]) & " constructors' title by " & FORMAT([Title Margin (pts)], "#,0") & " points over " & [Runner Up] & ".",
-			    NOT ISBLANK(preV) && NOT ISBLANK(postV), "Under the cap the average title margin fell from " & FORMAT(preV, "#,0") & " to " & FORMAT(postV, "#,0") & " points - and the title started changing hands: " & postC & " different champions, against " & preC & " before.",
-			    ISBLANK(postV), IF(preC = 1, "Before the cap one team won every title - ", "Before the cap the titles went to ") & [Champions List] & " - by " & FORMAT(preV, "#,0") & " points on average.",
+			    NOT ISBLANK(preV) && NOT ISBLANK(postV), "Under the cap the average title margin fell from " & FORMAT(preV, "#,0") & " to " & FORMAT(postV, "#,0") & " points, and the title has changed hands more often, with " & postC & " different champions against " & preC & " before.",
+			    ISBLANK(postV), IF(preC = 1, "Before the cap one team won every title: ", "Before the cap the titles went to ") & [Champions List] & ", by an average of " & FORMAT(preV, "#,0") & " points on average.",
 			    "Under the cap " & postC & " different teams have won the title, by " & FORMAT(postV, "#,0") & " points on average.")
 		lineageTag: 525981ea-8265-430b-b015-c29283567e52
 
@@ -95,21 +95,21 @@ table fact_constructor_standings
 			VAR dom = TOPN(1, t, [m], DESC, dim_season[season], DESC)
 			VAR domPost = MAXX(dom, IF([pc], 1, 0)) = 1
 			VAR single =
-			    "The cap's headline promise was to stop one team out-spending everyone and running away with the championship, so the title margin - how far the champion finished ahead of the runner-up - is the first test." & nl &
+			    "The main aim of the cap was to stop one team outspending everyone and running away with the championship, so the first test is the title margin, which is how far the champion finished ahead of the runner-up." & nl &
 			    "In " & MIN(dim_season[season]) & ", " & [Champion] & " beat " & [Runner Up] & " by " & FORMAT([Title Margin (pts)], "#,0") & " points. " &
 			    IF(SELECTEDVALUE(dim_season[is_post_cap]), "It was a cost-cap season, with team spending limited to $" & FORMAT(MAX(dim_season[cap_usd_m]), "0") & "m.", "It was before the cost cap, when spending was effectively unlimited.") & nl &
 			    "Across all 13 seasons the average winning margin is " & FORMAT(overall, "#,0") & " points, so this title was " &
 			    IF([Title Margin (pts)] < overall * 0.5, "an unusually close fight.", IF([Title Margin (pts)] > overall * 1.5, "unusually one-sided.", "a fairly typical one."))
 			VAR multi =
-			    "The cap's headline promise was to stop one team out-spending everyone and running away with the championship, so the title margin - how far the champion finished ahead of the runner-up - is the first test." & nl &
-			    "Across " & [Selection Seasons Text] & ", the champion won by " & FORMAT([Avg Title Margin], "#,0") & " points on average. The closest fight was in " & [Closest Title Fight] & " points; the most one-sided in " & [Most Dominant Season] & " points." & nl &
+			    "The main aim of the cap was to stop one team outspending everyone and running away with the championship, so the first test is the title margin, which is how far the champion finished ahead of the runner-up." & nl &
+			    "Across " & [Selection Seasons Text] & ", the champion won by " & FORMAT([Avg Title Margin], "#,0") & " points on average. The closest fight was in " & [Closest Title Fight] & " points, and the most one-sided was in " & [Most Dominant Season] & " points." & nl &
 			    SWITCH(TRUE(),
 			        NOT ISBLANK(preV) && NOT ISBLANK(postV),
 			            "Pre-cap seasons here averaged " & FORMAT(preV, "#,0") & " points and post-cap seasons " & FORMAT(postV, "#,0") & ". " &
-			            IF(domPost, "Closer on average - yet the most lopsided season of all came under the cap. The cap has not stopped a team dominating; it has stopped the same team dominating year after year.", "Closer on average, and the most lopsided seasons all came before the cap."),
+			            IF(domPost, "Title fights have been closer on average, although the most one-sided season of all came under the cap. A team can still dominate a single season, but no team has dominated year after year the way Mercedes did.", "Title fights were closer on average, and the most one-sided seasons all came before the cap."),
 			        ISBLANK(postV), "All of these seasons are before the cap. Clear the Era slicer to set them against the cap era.",
 			        "All of these seasons are under the cap. Clear the Era slicer to set them against the years before it.") & nl &
-			    "Titles in this period: " & [Champions List] & "."
+			    "The titles in this period went to " & [Champions List] & "."
 			RETURN IF(n = 1, single, multi)
 		lineageTag: caaea921-e09a-484c-ac8f-d163ecf35e87
 
@@ -144,9 +144,9 @@ table fact_constructor_standings
 			VAR postW = [Post-Cap Avg Winning Teams]
 			RETURN SWITCH(TRUE(),
 			    n = 1, [Winning Teams] & " different teams won races in " & MIN(dim_season[season]) & ", and the points were shared like " & [Equal Teams Card] & ".",
-			    NOT ISBLANK(preW) && NOT ISBLANK(postW), "A typical season now has " & FORMAT(postW, "0.0") & " race-winning teams, up from " & FORMAT(preW, "0.0") & " - and the points are shared a little more evenly.",
-			    ISBLANK(postW), "Before the cap, a typical season had just " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.",
-			    "Under the cap, a typical season has " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.")
+			    NOT ISBLANK(preW) && NOT ISBLANK(postW), "A typical season now has " & FORMAT(postW, "0.0") & " race-winning teams, up from " & FORMAT(preW, "0.0") & ", and the points are shared a little more evenly.",
+			    ISBLANK(postW), "Before the cap a typical season had " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.",
+			    "Under the cap a typical season has " & FORMAT([Avg Winning Teams], "0.0") & " race-winning teams.")
 		lineageTag: f36aa771-98be-4487-bcfe-cd7de60f61d3
 
 	measure 'Winners Story' =
@@ -160,13 +160,13 @@ table fact_constructor_standings
 			VAR preW = [Pre-Cap Avg Winning Teams]
 			VAR postW = [Post-Cap Avg Winning Teams]
 			RETURN
-			    "A title can be close while only two teams are ever in contention. So the second test looks at the whole field: how evenly the points are spread, and how many teams can actually win a race." & nl &
-			    "The top chart borrows a tool from competition regulators, the Herfindahl-Hirschman Index (HHI). Across " & [Selection Seasons Text] & " it averaged " & FORMAT(h, "#,0") & " - 'moderately concentrated' in regulator terms, and the same as if about " & FORMAT(DIVIDE(10000, h), "0.0") & " equally strong teams shared every point, although about " & FORMAT(teams, "0") & " teams took part." & nl &
+			    "A title fight can be close even when only two teams are ever in contention, so the second test looks at the whole field, both how evenly the points are spread and how many teams can win a race." & nl &
+			    "The top chart uses a measure from competition regulation, the Herfindahl-Hirschman Index (HHI). Across " & [Selection Seasons Text] & " it averaged " & FORMAT(h, "#,0") & ", which regulators class as 'moderately concentrated' and is the same as if about " & FORMAT(DIVIDE(10000, h), "0.0") & " equally strong teams shared every point, although about " & FORMAT(teams, "0") & " teams took part." & nl &
 			    IF(nS = 1,
 			        [Winning Teams] & " different teams won at least one race that season.",
 			        "On average " & FORMAT([Avg Winning Teams], "0.0") & " teams won at least one race each season, and " & [Seasons With 4+ Winners] & " of these " & nS & " seasons had four or more different winners.") & nl &
 			    IF(NOT ISBLANK(preH) && NOT ISBLANK(postH),
-			        "Before the cap: HHI " & FORMAT(preH, "#,0") & " and " & FORMAT(preW, "0.0") & " winning teams a season. Under it: " & FORMAT(postH, "#,0") & " and " & FORMAT(postW, "0.0") & ". Both moved the right way, but modestly - a handful of teams still share almost everything.",
+			        "Before the cap the HHI averaged " & FORMAT(preH, "#,0") & " with " & FORMAT(preW, "0.0") & " winning teams a season, and under the cap it has averaged " & FORMAT(postH, "#,0") & " with " & FORMAT(postW, "0.0") & ". Both have moved in the right direction, but only slightly, and a handful of teams still take almost all the points.",
 			        "Clear the Era slicer to compare these seasons with the other side of 2021.")
 		lineageTag: 9c35aa18-cd8d-4d06-9d71-28721078eba6
 
@@ -223,7 +223,7 @@ table fact_constructor_standings
 			VAR post3 = CALCULATE([Avg Top 3 Share], dim_season[is_post_cap] = TRUE())
 			RETURN SWITCH(TRUE(),
 			    n = 1, "In " & MIN(dim_season[season]) & " the top three teams took " & FORMAT([Avg Top 3 Share], "0%") & " of all points; the lowest scorer got " & FORMAT([Lowest Scorer Share], "0.0%") & " of the champion's total.",
-			    NOT ISBLANK(pre3) && NOT ISBLANK(post3), "But the rewards still go to the front: the top three teams took " & FORMAT(pre3, "0%") & " of all points before the cap and " & FORMAT(post3, "0%") & " under it.",
+			    NOT ISBLANK(pre3) && NOT ISBLANK(post3), "The top three teams still take most of the points, with " & FORMAT(pre3, "0%") & " of all points before the cap and " & FORMAT(post3, "0%") & " under it.",
 			    "In these seasons the top three teams took " & FORMAT([Avg Top 3 Share], "0%") & " of all points scored.")
 		lineageTag: 58ac08b6-b676-4706-be27-1147505e7a70
 
@@ -234,10 +234,10 @@ table fact_constructor_standings
 			VAR preL = CALCULATE([Lowest Scorer Share], dim_season[is_post_cap] = FALSE())
 			VAR postL = CALCULATE([Lowest Scorer Share], dim_season[is_post_cap] = TRUE())
 			RETURN
-			    "Closer cars do not automatically mean a fairer share of the rewards. Only the top ten finishers in each race score points - 25 for a win down to 1 for tenth - and the final points table also decides how prize money is shared. So a small pace deficit can still leave a team with almost nothing." & nl &
+			    "Closer cars do not automatically lead to a fairer share of the points. Only the top ten finishers in each race score (25 for a win down to 1 for tenth), and the final points table also decides how prize money is shared, so a small pace deficit can still leave a team with almost nothing." & nl &
 			    "Across " & [Selection Seasons Text] & ", the three best teams took " & FORMAT([Avg Top 3 Share], "0%") & " of every point scored. The lowest-scoring team (of those that scored at all) finished with just " & FORMAT([Lowest Scorer Share], "0.0%") & " of the champion's total." & nl &
 			    IF(NOT ISBLANK(pre3) && NOT ISBLANK(post3),
-			        "Before the cap: top-three share " & FORMAT(pre3, "0%") & ", lowest scorer " & FORMAT(preL, "0.0%") & " of the champion. Under the cap: " & FORMAT(post3, "0%") & " and " & FORMAT(postL, "0.0%") & ". Qualifying gaps shrank by about a third, but the points barely moved - the cap has narrowed the field without yet spreading its rewards.",
+			        "Before the cap the top three teams took " & FORMAT(pre3, "0%") & " of the points and the lowest scorer " & FORMAT(preL, "0.0%") & " of the champion's total, and under the cap the figures are " & FORMAT(post3, "0%") & " and " & FORMAT(postL, "0.0%") & ". Qualifying gaps shrank by about a third, but the share of points has barely moved, so the cap has brought the cars closer together without spreading the points more evenly.",
 			        "Clear the Era slicer to compare these seasons with the other side of 2021.")
 		lineageTag: 57cbc054-6b98-4d48-8110-52368e3323ea
 
@@ -268,7 +268,7 @@ table fact_constructor_standings
 			    ISBLANK(team), "Pick a single team in the Team slicer to follow its path through the cap era.",
 			    n = 1, team & " finished P" & MIN(fact_constructor_standings[position]) & " in " & MIN(fact_constructor_standings[season]) & ".",
 			    NOT ISBLANK(preV) && NOT ISBLANK(postV), team & " averaged P" & FORMAT(preV, "0.0") & " before the cap and P" & FORMAT(postV, "0.0") & " under it" &
-			        IF(postV < preV - 0.5, " - one of the cap era's risers.", IF(postV > preV + 0.5, " - it has gone backwards.", " - broadly unchanged.")),
+			        IF(postV < preV - 0.5, ", so it has moved up under the cap.", IF(postV > preV + 0.5, ", so it has gone backwards under the cap.", ", which is broadly unchanged.")),
 			    team & " averaged P" & FORMAT(AVERAGE(fact_constructor_standings[position]), "0.0") & " in these seasons.")
 		lineageTag: cda3fc73-a93f-47a0-91cc-d4fa613bee2e
 
@@ -284,12 +284,12 @@ table fact_constructor_standings
 			VAR bestYrs = CONCATENATEX(FILTER(yrs, CALCULATE(MIN(fact_constructor_standings[position])) = best), fact_constructor_standings[season], ", ", fact_constructor_standings[season], ASC)
 			VAR worstYrs = CONCATENATEX(FILTER(yrs, CALCULATE(MIN(fact_constructor_standings[position])) = worst), fact_constructor_standings[season], ", ", fact_constructor_standings[season], ASC)
 			VAR titles = [Constructor Titles]
-			VAR intro = "Averages hide individual stories. If the cap levelled the field, teams stuck in the midfield should be able to climb - and some of the old leaders should slip."
-			VAR mcl = IF(team = "McLaren", nl & "McLaren is the cap era's clearest underdog story: 9th in 2015 and 2017 during a troubled engine partnership, then a rebuild that ended in back-to-back constructors' titles in 2024 and 2025 - its first since 1998.", "")
+			VAR intro = "Averages can hide what happened to individual teams. If the cap levelled the field, teams stuck in the midfield should have been able to climb, and some of the old leaders should have slipped."
+			VAR mcl = IF(team = "McLaren", nl & "McLaren has improved more than any other team under the cap. It finished 9th in 2015 and 2017, during a difficult engine partnership, and after a long rebuild it won back-to-back constructors' titles in 2024 and 2025, its first since 1998.", "")
 			RETURN IF(ISBLANK(team),
-			    intro & nl & "Several teams are selected, so the charts show the best position any of them reached each season and their combined points. Pick one team to follow its own story.",
+			    intro & nl & "Several teams are selected, so the charts show the best position any of them reached each season and their combined points. Pick one team to see its own results.",
 			    IF(n = 1,
-			        intro & nl & "In " & first & ", " & team & " finished P" & best & " with " & FORMAT(SUM(fact_constructor_standings[points]), "#,0") & " points" & IF(best = 1, " - champions.", ".") & " Clear the Season slicer to see how that fits its longer path." & mcl,
+			        intro & nl & "In " & first & ", " & team & " finished P" & best & " with " & FORMAT(SUM(fact_constructor_standings[points]), "#,0") & " points" & IF(best = 1, " and won the title.", ".") & " Clear the Season slicer to see how that fits its longer path." & mcl,
 			        intro & nl & team & " appears in " & n & " of the selected seasons (" & first & "-" & last & "). Its best finish was P" & best & " (" & bestYrs & ") and its worst P" & worst & " (" & worstYrs & "); it averaged P" & FORMAT(AVERAGE(fact_constructor_standings[position]), "0.0") & " and won " & IF(titles = 0, "no titles", titles & IF(titles = 1, " title", " titles")) & "." & mcl))
 		lineageTag: 8d81ef45-5f8c-4b51-8715-9684f5a3e1e9
 

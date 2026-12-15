@@ -19,7 +19,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Pit stop time = pit-lane entry to exit (most of it is driving at the pit-lane speed limit), averaged per team; stops of 60 seconds or more - penalties, repairs, red flags - are excluded. Every team stops at the same tracks each season, so comparisons within a season are fair. Champion\u0027s crew rank: 1 = the fastest crew that season.",
+                                                                                                                      "value":  "Pit stop time = pit-lane entry to exit (most of it is driving at the pit-lane speed limit), averaged per team; stops of 60 seconds or more (penalties, repairs and red flags) are excluded. Every team stops at the same tracks each season, so comparisons within a season are fair. Champion\u0027s crew rank: 1 = the fastest crew that season.",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI",
                                                                                                                                         "fontSize":  "8pt",
