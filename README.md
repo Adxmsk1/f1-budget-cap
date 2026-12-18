@@ -10,8 +10,8 @@ the back of the grid has hardly changed.
 
 ![Who can win](output/powerbi_exports/03_who_can_win.png)
 
-The project uses Python (requests, pandas, matplotlib), SQL in DuckDB, pytest and Power BI (DAX measures, with the model
-and pages saved as TMDL and PBIR), plus PowerShell scripts that build and save the Power BI report.
+The project uses Python (requests, pandas), SQL in DuckDB, pytest and Power BI (DAX measures, with the model and pages
+saved as TMDL and PBIR).
 
 ## Data
 
