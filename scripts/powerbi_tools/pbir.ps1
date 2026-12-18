@@ -1,10 +1,8 @@
-# helpers for writing PBIR report json. dot-source it, build pages with the New-* functions, then Write-Report
 
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $script:VisualSchema = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json"
 $script:PageSchema = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json"
 
-# colours + fonts get overridden by each report's build script
 $C = @{
     Accent = '#A3661F'; Amber = '#A3661F'; Teal = '#2F5C55'; Grey = '#8C959F'; Red = '#9A3A26'; Green = '#3D6B47'
     Ink = '#1E2A38'; Muted = '#6B7480'; Paper = '#FAF7F0'; White = '#FFFFFF'; Rule = '#E4DED0'
@@ -26,7 +24,6 @@ function L($v) {
     @{ expr = @{ Literal = @{ Value = $s } } }
 }
 function LitRaw($v) {
-    # same but without the expr wrapper (filters/selectors)
     if ($v -is [bool]) { $s = if ($v) { 'true' } else { 'false' } }
     elseif ($v -is [int] -or $v -is [long]) { $s = "${v}L" }
     elseif ($v -is [double]) { $s = "${v}D" }
@@ -37,7 +34,6 @@ function Solid($hex) { @{ solid = @{ color = (L $hex) } } }
 function Col($t, $c) { @{ Column = @{ Expression = @{ SourceRef = @{ Entity = $t } }; Property = $c } } }
 function Meas($t, $m) { @{ Measure = @{ Expression = @{ SourceRef = @{ Entity = $t } }; Property = $m } } }
 function MeasFill($t, $m) {
-    # colour from a measure that returns a hex code
     @{ solid = @{ color = @{ expr = (Meas $t $m) } } }
 }
 function Proj($field, $display) {
@@ -121,7 +117,6 @@ function Title($text, $MeasureTable, $Measure) {
     Props @{ show = (L $true); text = $t; fontColor = (Solid $C.Ink); fontSize = (L 12D); bold = (L $true) }
 }
 
-# measure-is-not-blank filter, stops slicers listing values with no data on the page
 function FilterHasData($name, $t, $m) {
     [ordered]@{
         name = $name; field = (Meas $t $m); type = 'Advanced'
@@ -136,7 +131,6 @@ function FilterHasData($name, $t, $m) {
     }
 }
 
-# a DAX text measure shown as a paragraph (one-cell table, header hidden)
 function New-TextMeasure {
     param($Name, [int[]]$Pos, $Table, $Measure, $FontSize = 10, $FontFamily = $Style.Font)
     New-Visual -Name $Name -Type 'tableEx' -Pos $Pos -NoBackground -NoPadding `
@@ -229,7 +223,6 @@ function Write-Report {
             }
         }
         if ($p.Filters) { $page.filterConfig = @{ filters = @($p.Filters) } }
-        # pairs of (slicer, visual) that shouldn't filter each other
         if ($p.NoFilter) {
             $page.visualInteractions = @($p.NoFilter | ForEach-Object { [ordered]@{ source = $_[0]; target = $_[1]; type = 'NoFilter' } })
         }
@@ -247,7 +240,6 @@ function Write-Report {
     })
 }
 
-# title, subtitle, slicers, footer
 function Page-Chrome {
     param($Prefix, $TitleText, $SubtitleText, $Footer, [object[]]$Slicers, [string[]]$Band, $Kicker)
     $v = @()
@@ -286,7 +278,6 @@ function Write-ReportJson($ReportDir) {
     })
 }
 
-# cover: full page image, see-through panel with the text, kpi cards on the right
 function Cover-Page {
     param($Prefix, $ImageItem, $Kicker, $TitleText, $SubtitleText, [string[]]$Contents, $PanelColor, $KickerColor, $LogoItem, [object[]]$Cards, $Footer)
     $v = @()
@@ -318,7 +309,6 @@ function Cover-Page {
     $v
 }
 
-# other cover style: title straight on the photo, numbers + contents in a band along the bottom
 function Cover-Page-Band {
     param($Prefix, $ImageItem, $Kicker, $TitleText, $SubtitleText, [string[]]$Contents, $BandColor, $KickerColor, [object[]]$Stats, $Footer)
     $v = @()
@@ -346,7 +336,6 @@ function Cover-Page-Band {
     $v += New-TextBox "${Prefix}_footer" @(48, 680, 1180, 24) @(Para @(Run $Footer 9 '#C9D6E2'))
     $v
 }
-# coloured stripe image for the top of each page
 function Set-Band($ReportDir, [string[]]$Colours, $ItemName = 'band.png') {
     Add-Type -AssemblyName System.Drawing
     $w = 2560; $h = 12
@@ -363,7 +352,6 @@ function Set-Band($ReportDir, [string[]]$Colours, $ItemName = 'band.png') {
     $script:BandItem = $ItemName
 }
 function Card-Row($p, [object[]]$cards) {
-    # cards: @(table, measure, label, colour[, valueSize])
     $n = $cards.Count; $gap = 16; $w = [int]((1240 - ($n - 1) * $gap) / $n)
     for ($i = 0; $i -lt $n; $i++) {
         $c = $cards[$i]; $size = if ($c.Count -gt 4) { $c[4] } else { 24 }
@@ -373,7 +361,6 @@ function Card-Row($p, [object[]]$cards) {
     }
 }
 function Header-Slicers([object[]]$specs) {
-    # specs: @(name, table, column, header, hasDataTable, hasDataMeasure[, selected[, single]])
     $xs = if ($specs.Count -eq 1) { @(1060) } else { @(852, 1060) }
     for ($i = 0; $i -lt $specs.Count; $i++) {
         $s = $specs[$i]
@@ -382,11 +369,9 @@ function Header-Slicers([object[]]$specs) {
         New-Slicer $s[0] @($xs[$i], 14, 200, 60) $s[1] $s[2] $s[3] -HasData @($s[4], $s[5]) -Selected $sel -Single:$single
     }
 }
-# story panel on the right: headline + paragraph measures that follow the slicers, and a method note
 function Story-Panel($p, $table, $headMeasure, $bodyMeasure, [string]$note) {
     $x = 636; $y = 186; $w = 624; $h = 500
     $inner = $w - 28
-    # rough height for the note: ~5.1px a character, ~18.5px a line at 8pt
     $noteLines = [Math]::Ceiling(($note.Length * 5.1) / $inner)
     $noteH = [int]($noteLines * 18.5 + 10)
     $noteY = $y + $h - $noteH - 12
@@ -398,10 +383,8 @@ function Story-Panel($p, $table, $headMeasure, $bodyMeasure, [string]$note) {
     $out
 }
 
-# last page: before/after scorecard on the left, takeaways on the right
 function Verdict-Page {
     param($Prefix, $Kicker, $TitleText, $SubtitleText, $Footer, [object[]]$Rows, [object[]]$Takeaways, $ValueHeader = 'BEFORE  >  UNDER THE CAP', $HeaderY = 94)
-    # Rows: @(table, measure, metric, explanation, verdict, chipColour)
     $v = Page-Chrome $Prefix $TitleText $SubtitleText $Footer @() $null $Kicker
     $v += New-TextBox "${Prefix}_hdr_m" @(36, $HeaderY, 300, 22) @(Para @(Run 'MEASURE' 8 $C.Muted -Bold))
     $v += New-TextBox "${Prefix}_hdr_v" @(372, $HeaderY, 240, 22) @(Para @(Run $ValueHeader 8 $C.Muted -Bold) 'center')

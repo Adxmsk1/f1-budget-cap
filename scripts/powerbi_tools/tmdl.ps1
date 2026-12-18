@@ -1,17 +1,13 @@
-# add measures / columns / relationships to the TMDL. fine to run again: measures get replaced,
-# columns and relationships that are already there get skipped
 
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 function Format-Measure($m) {
-    # $m = @{ Name; Expr; Format }  - Expr may be multi-line.
     $lines = @()
     $exprLines = ($m.Expr.Trim() -split "`r?`n")
     if ($exprLines.Count -eq 1) {
         $lines += "`tmeasure '$($m.Name)' = $($exprLines[0])"
     } else {
         $lines += "`tmeasure '$($m.Name)' ="
-        # Expression body must sit deeper than the measure's own properties (2 tabs).
         $exprLines | ForEach-Object { $lines += "`t`t`t" + $_.TrimEnd() }
     }
     if ($m.Format) { $lines += "`t`tformatString: $($m.Format)" }
@@ -24,7 +20,6 @@ function Test-ModelHas($defDir, [string]$pattern) {
     $null -ne (Get-ChildItem $defDir -Recurse -Filter *.tmdl | Select-String -Pattern $pattern -SimpleMatch | Select-Object -First 1)
 }
 
-# cut out the block starting at $header, up to the next object at the same level
 function Remove-Block([string]$text, [string]$headerRegex) {
     $lines = $text -split "`n"
     $out = New-Object System.Collections.Generic.List[string]

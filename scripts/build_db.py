@@ -1,4 +1,3 @@
-# raw csvs -> f1.duckdb, then applies sql/01_schema.sql. re-run if the raw data changes
 
 from pathlib import Path
 

@@ -1,8 +1,8 @@
 param(
-    [Parameter(Mandatory)] [string]$PowerBiDir,   # ...\powerbi
-    [Parameter(Mandatory)] [string]$Name,         # e.g. "Ibiza Tourism Economics"
-    [Parameter(Mandatory)] [string]$OutDir,       # where page PNGs go
-    [string[]]$Pages,                             # page folder names; default = all, in report order
+    [Parameter(Mandatory)] [string]$PowerBiDir,
+    [Parameter(Mandatory)] [string]$Name,
+    [Parameter(Mandatory)] [string]$OutDir,
+    [string[]]$Pages,
     [string]$Bg = '#FAF7F0',
     [int]$RenderWait = 25
 )
@@ -44,6 +44,5 @@ foreach ($pd in $pending) {
     else { Write-Warning "No page geometry available to crop $($pd[1])" }
 }
 Stop-Pbi $Name
-# leave the report opening on page 1
 Set-ActivePage $rpt $order[0]
 'done'

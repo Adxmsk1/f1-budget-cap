@@ -1,6 +1,3 @@
-# results, qualifying, pit stops and standings for 2014-2026 from the jolpica api (ergast's replacement)
-# -> data/raw. cap came in for 2021 so 2014-20 is 'before', 2021-26 'after'.
-# api pages are max 100 rows whatever limit you ask for, so keep paging until we have 'total'
 
 import time
 from pathlib import Path
@@ -9,7 +6,6 @@ import pandas as pd
 import requests
 
 def parse_duration(raw: str) -> float | None:
-    # mostly plain seconds, but a few are M:SS.sss (2016 australia) and a couple are blank -> null
     if not raw:
         return None
     parts = raw.split(":")
@@ -42,7 +38,6 @@ RACE_ITEM_KEYS = ("Results", "QualifyingResults", "PitStops")
 
 
 def fetch_races(season: int, table_key: str, race_key: str) -> list[dict]:
-    # one season of an endpoint, one row per race item. a race can be split across two pages so merge, don't overwrite
     offset = 0
     races_seen = {}
     while True:
@@ -100,7 +95,6 @@ def qualifying_rows(races: list[dict]) -> list[dict]:
 
 
 def fetch_pitstops_for_round(season: int, round_: int, race_name: str) -> list[dict]:
-    # /pitstops won't do a whole season, has to be one round at a time
     offset = 0
     rows = []
     while True:
@@ -108,8 +102,8 @@ def fetch_pitstops_for_round(season: int, round_: int, race_name: str) -> list[d
             data = get(f"{season}/{round_}/pitstops.json", limit=PAGE_SIZE, offset=offset)
         except requests.exceptions.HTTPError as e:
             if e.response is not None and e.response.status_code == 400:
-                break  # no pit stop data for this round
-            raise  # a persistent rate limit or server error - don't silently drop data
+                break
+            raise
         races = data["RaceTable"]["Races"]
         if not races:
             break
@@ -134,7 +128,6 @@ def fetch_standings(season: int, kind: str) -> list[dict]:
     key = "DriverStandings" if kind == "driverStandings" else "ConstructorStandings"
     rows = []
     for s in lists[0][key]:
-        # one-off stand-ins (Lotterer at Spa 2014, Button at Monaco 2017) have no position, just '-'
         row = {"season": season, "position": int(s["position"]) if "position" in s else None,
                "points": float(s["points"]), "wins": int(s["wins"])}
         if kind == "driverStandings":

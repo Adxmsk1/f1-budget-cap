@@ -1,4 +1,3 @@
-# static png versions of the main charts (matplotlib), useful before the power bi pages exist
 
 from pathlib import Path
 
@@ -41,7 +40,6 @@ def main():
     con = duckdb.connect(str(DB_PATH), read_only=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # championship margin
     margin = con.execute("""
         with ranked as (
             select season, points, row_number() over (partition by season order by points desc) as rnk
@@ -60,7 +58,6 @@ def main():
     fig.savefig(OUT_DIR / "01_championship_margin.png", dpi=150)
     plt.close(fig)
 
-    # mclaren
     mcl = con.execute("""
         select season, position from constructor_standings
         where constructor_id = 'mclaren' order by season
@@ -78,7 +75,6 @@ def main():
     fig.savefig(OUT_DIR / "02_mclaren_trajectory.png", dpi=150)
     plt.close(fig)
 
-    # pit crews since the cap
     pits = con.execute("""
         with reasonable_stops as (
             select p.*, r.constructor_id
@@ -97,7 +93,6 @@ def main():
     fig.savefig(OUT_DIR / "03_pit_crew_league_table.png", dpi=150)
     plt.close(fig)
 
-    # HHI + number of winners, before/after
     hhi = con.execute("select season, hhi from constructor_hhi_by_season order by season").df()
     winners = con.execute("""
         select season, count(distinct constructor_id) as n
@@ -129,7 +124,6 @@ def main():
     fig.savefig(OUT_DIR / "04_hhi_and_winners.png", dpi=150)
     plt.close(fig)
 
-    # fastest to slowest gap
     gap = con.execute("""
         select season, round(100.0*(max(points)-min(points))/nullif(max(points),0),1) as gap_pct
         from constructor_standings where points > 0 group by season order by season

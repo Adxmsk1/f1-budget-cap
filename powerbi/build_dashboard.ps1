@@ -1,17 +1,14 @@
-﻿# F1 cost cap dashboard - adds the extra measures/columns to the model and writes the report pages.
-# safe to re-run. afterwards run scripts/powerbi_tools/save_with_data.ps1 so it opens with data
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\scripts\powerbi_tools\pbir.ps1"
 . "$PSScriptRoot\..\scripts\powerbi_tools\tmdl.ps1"
 
 $def = Join-Path $PSScriptRoot 'F1 Budget Cap.SemanticModel\definition'
 $rpt = Join-Path $PSScriptRoot 'F1 Budget Cap.Report'
-# carbon + F1 red, team colours for the band along the top
 $C.Ink = '#15151E'; $C.Muted = '#5E6470'; $C.Paper = '#EEF1F6'; $C.Rule = '#E1E1E6'
-$C.Amber = '#E10600'   # F1 red - post-cap seasons / primary accent
+$C.Amber = '#E10600'
 $C.Accent = '#E10600'
-$C.Teal = '#15151E'    # carbon - secondary series
-$C.Grey = '#A7ADB5'    # pre-cap seasons
+$C.Teal = '#15151E'
+$C.Grey = '#A7ADB5'
 $C.Red = '#B3001B'; $C.Green = '#1E8E3E'
 $Style.HeadFont = 'DIN'; $Style.Radius = 0; $Style.CardBar = '#E10600'
 $Style.ContentsTitle = 'RUNNING ORDER'; $Style.ContentsNumber = 'L{0}   '
@@ -25,22 +22,17 @@ $TeamColours = [ordered]@{
 $Band = @('#E8002D', '#FF8000', '#27F4D2', '#3671C6', '#229971', '#0093CC', '#005AFF', '#6692FF', '#2BB24C', '#B6BABD')
 $teamSwitch = ($TeamColours.Keys | ForEach-Object { "`"$_`", `"$($TeamColours[$_])`"" }) -join ', '
 
-# model
-# so the season slicer filters pit stops and qualifying too
 Add-Relationship $def 'fact_pitstops.season' 'dim_season.season'
 Add-Relationship $def 'fact_qualifying.season' 'dim_season.season'
 
-# era for the slicer (sorted so pre-cap comes first)
 Add-CalcColumn $def 'dim_season' 'era_sort' 'IF(dim_season[is_post_cap], 2, 1)' 'int64'
 Add-CalcColumn $def 'dim_season' 'era' 'IF(dim_season[is_post_cap], "Post-cap (2021-26)", "Pre-cap (2014-20)")' 'string' 'era_sort'
 
-# old measures, not used any more
 Remove-Measures $def @('P1 Commentary', 'P2 Commentary', 'P3 Commentary', 'P4 Commentary', 'P5 Commentary', 'Pit Colour', 'Position Colour',
     'Avg Stop In View (s)', 'Gap To Fastest Crew (s)', 'Pit Crew Spread (s)', 'Equal-Team Equivalent')
 
 $fcs = 'fact_constructor_standings'
 Add-ToTable $def $fcs @(
-    # shared
     @{ Name = 'Has Standings'; Expr = 'IF(CALCULATE(COUNTROWS(fact_constructor_standings), REMOVEFILTERS(dim_constructor)) > 0, 1)' }
     @{ Name = 'Selection Seasons Text'; Expr = @'
 VAR n = COUNTROWS(VALUES(dim_season[season]))
@@ -58,7 +50,6 @@ RETURN SWITCH(TRUE(),
     @{ Name = 'Era Colour Teal'; Expr = 'IF(SELECTEDVALUE(dim_season[is_post_cap]) = TRUE(), "#15151E", "#A7ADB5")' }
     @{ Name = 'Team Colour'; Expr = "SWITCH(SELECTEDVALUE(dim_constructor[constructor_id]), $teamSwitch, `"#A7ADB5`")" }
 
-    # chapter 1: title margins
     @{ Name = 'Title Margin (pts)'; Format = '#,0'; Expr = @'
 VAR t = CALCULATETABLE(fact_constructor_standings, REMOVEFILTERS(dim_constructor))
 VAR p1 = MAXX(FILTER(t, fact_constructor_standings[position] = 1), fact_constructor_standings[points])
@@ -124,7 +115,6 @@ VAR multi =
 RETURN IF(n = 1, single, multi)
 '@ }
 
-    # chapter 2: concentration
     @{ Name = 'Constructor HHI'; Format = '#,0'; Expr = @'
 VAR tot = CALCULATE(SUM(fact_constructor_standings[points]), REMOVEFILTERS(dim_constructor))
 RETURN IF(HASONEVALUE(dim_season[season]),
@@ -168,7 +158,6 @@ RETURN
         "Clear the Era slicer to compare these seasons with the other side of 2021.")
 '@ }
 
-    # chapter 5: the rewards
     @{ Name = 'Back-of-Grid Gap %'; Format = '0.0%'; Expr = @'
 VAR t = CALCULATETABLE(fact_constructor_standings, REMOVEFILTERS(dim_constructor))
 VAR mx = MAXX(t, fact_constructor_standings[points])
@@ -218,7 +207,6 @@ RETURN
         "Clear the Era slicer to compare these seasons with the other side of 2021.")
 '@ }
 
-    # chapter 6: team stories
     @{ Name = 'Team Has Standings'; Expr = 'IF(COUNTROWS(fact_constructor_standings) > 0, 1)' }
     @{ Name = 'Final Position'; Format = '\P0'; Expr = 'MIN(fact_constructor_standings[position])' }
     @{ Name = 'Worst Finish'; Format = '\P0'; Expr = 'MAX(fact_constructor_standings[position])' }
@@ -257,7 +245,6 @@ RETURN IF(ISBLANK(team),
         intro & nl & team & " appears in " & n & " of the selected seasons (" & first & "-" & last & "). Its best finish was P" & best & " (" & bestYrs & ") and its worst P" & worst & " (" & worstYrs & "); it averaged P" & FORMAT(AVERAGE(fact_constructor_standings[position]), "0.0") & " and won " & IF(titles = 0, "no titles", titles & IF(titles = 1, " title", " titles")) & "." & mcl))
 '@ }
 
-    # verdict scorecard (always all seasons)
     @{ Name = 'V Title Margin'; Expr = 'FORMAT(CALCULATE([Avg Title Margin], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = FALSE()), "#,0") & "  " & UNICHAR(8594) & "  " & FORMAT(CALCULATE([Avg Title Margin], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = TRUE()), "#,0") & " pts"' }
     @{ Name = 'V Champions'; Expr = 'CALCULATE([Different Champions], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = FALSE()) & "  " & UNICHAR(8594) & "  " & CALCULATE([Different Champions], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = TRUE()) & " teams"' }
     @{ Name = 'V Race Winners'; Expr = 'FORMAT(CALCULATE([Avg Winning Teams], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = FALSE()), "0.0") & "  " & UNICHAR(8594) & "  " & FORMAT(CALCULATE([Avg Winning Teams], REMOVEFILTERS(dim_season), dim_season[is_post_cap] = TRUE()), "0.0") & " teams"' }
@@ -398,7 +385,6 @@ RETURN
 '@ }
 )
 
-# report
 $src = 'Source: Jolpica F1 API (community successor to Ergast), seasons 2014-2026. 2026 is a partial season (17 rounds). Cost cap introduced 2021: $145m, stepping down to $135m by 2023.'
 $seasonCat = (Proj (Col 'dim_season' 'season') 'Season')
 $seasonSort = @{ field = (Col 'dim_season' 'season'); direction = 'Ascending' }
@@ -426,8 +412,6 @@ function Era-Columns($name, [int[]]$pos, $table, $measure, $display, $title, $ax
 $pages = @()
 Set-Band $rpt $Band 'f1_band.png'
 
-# Cover
-# if there's a logo at assets\f1_logo.png it goes on the cover (not included: trademark)
 $p = 'p0'; $script:Z = 0
 Add-ReportImage $rpt (Join-Path $PSScriptRoot 'assets\cover.png') 'f1_cover.png'
 $logo = $null
@@ -446,7 +430,6 @@ $v = Cover-Page -Prefix $p -ImageItem 'f1_cover.png' -PanelColor '#15151E' -Kick
     )
 $pages += @{ Name = 'p0_cover'; DisplayName = 'Cover'; Visuals = $v }
 
-# Chapter 1: at the top
 $p = 'p1'; $script:Z = 0
 $v = Page-Chrome $p "Title fights got closer, although one team can still dominate a season" 'Points gap between champion and runner-up in the constructors'' championship. Grey is before the cap and red is under it.' $src (Era-Only $p $fcs 'Has Standings') $Band '1 of 6   Title fights'
 $v += Card-Row $p @(
@@ -459,7 +442,6 @@ $v += Era-Columns "${p}_chart" @(20, 186, $chartW, 500) $fcs 'Title Margin (pts)
 $v += Story-Panel $p $fcs 'Title Headline' 'Title Story' 'Title margin = the champion''s final constructors'' points minus the runner-up''s. The constructors'' championship adds up both of a team''s cars. The cap limited performance spending to $145m from 2021 ($140m in 2022, $135m from 2023). Points totals grow with the number of races, and 2026 is a partial season.'
 $pages += @{ Name = 'p1_title_fights'; DisplayName = '1 Title fights'; Visuals = $v }
 
-# Chapter 2: who can win
 $p = 'p2'; $script:Z = 0
 $v = Page-Chrome $p 'More teams win races, and the points are shared a little more evenly' 'Top: points concentration (HHI, lower = more even). Bottom: different teams winning at least one race.' $src (Era-Only $p $fcs 'Has Standings') $Band '2 of 6   Race winners'
 $v += Card-Row $p @(
@@ -492,7 +474,6 @@ $v += New-Visual "${p}_win" 'clusteredColumnChart' @(20, 441, $chartW, 245) `
 $v += Story-Panel $p $fcs 'Winners Headline' 'Winners Story' 'HHI = add up the square of each team''s percentage share of the season''s points. 10,000 means one team scored everything; ten equal teams would give 1,000. Regulators call 1,500-2,500 "moderately concentrated" and over 2,500 "highly concentrated". 10,000 / HHI = the number of equally strong teams that would give the same score.'
 $pages += @{ Name = 'p2_who_can_win'; DisplayName = '2 Race winners'; Visuals = $v }
 
-# Chapter 3: pace
 $p = 'p3'; $script:Z = 0
 $v = Page-Chrome $p 'The cars have got closer on qualifying pace' 'Top: slowest team''s qualifying gap to the fastest, % of lap. Bottom: every team''s gap in the latest selected season.' $src (Season-Only $p $fcs 'Has Standings') $Band '3 of 6   Qualifying pace'
 $v += Card-Row $p @(
@@ -513,7 +494,6 @@ $v += New-Visual "${p}_teams" 'clusteredBarChart' @(20, 344, $chartW, 342) `
 $v += Story-Panel $p 'fact_qualifying' 'Pace Headline' 'Pace Story' 'For each race weekend, this is (slowest team''s best qualifying lap minus the fastest team''s) divided by the fastest team''s lap, averaged over the weekends selected. A percentage makes a 70-second lap at Monaco and a 105-second lap at Spa comparable. Laps where no time was set are excluded.'
 $pages += @{ Name = 'p3_pace'; DisplayName = '3 Qualifying pace'; Visuals = $v }
 
-# Chapter 4: operations
 $p = 'p4'; $script:Z = 0
 $v = Page-Chrome $p "The champion's pit crew advantage has faded" 'Top: fastest-to-slowest pit crew gap by season. Bottom: average stop by team in the latest selected season.' $src (Season-Only $p 'fact_pitstops' 'Pit Has Data') $Band '4 of 6   Pit stops'
 $v += Card-Row $p @(
@@ -534,7 +514,6 @@ $v += New-Visual "${p}_teams" 'clusteredBarChart' @(20, 344, $chartW, 342) `
 $v += Story-Panel $p 'fact_pitstops' 'Pit Headline' 'Pit Story' 'Pit stop time = pit-lane entry to exit (most of it is driving at the pit-lane speed limit), averaged per team; stops of 60 seconds or more (penalties, repairs and red flags) are excluded. Every team stops at the same tracks each season, so comparisons within a season are fair. Champion''s crew rank: 1 = the fastest crew that season.'
 $pages += @{ Name = 'p4_operations'; DisplayName = '4 Pit stops'; Visuals = $v }
 
-# Chapter 5: the rewards
 $p = 'p5'; $script:Z = 0
 $v = Page-Chrome $p 'The top teams still take most of the points' 'Top: each season''s points split by team, in team colours. Bottom: lowest scorer''s points as a share of the champion''s.' $src (Era-Only $p $fcs 'Has Standings') $Band '5 of 6   Points'
 $v += Card-Row $p @(
@@ -543,7 +522,6 @@ $v += Card-Row $p @(
     , @($fcs, 'Most Even Season', 'Most evenly shared season', $C.Green, 20)
     , @($fcs, 'Narrowest Back-of-Grid Gap', 'Best season for the back markers', $C.Ink, 20)
 )
-# points split by team each season
 $teamNames = Import-Csv (Join-Path $PSScriptRoot '..\data\processed\dim_constructor.csv') -Encoding UTF8
 $teamFills = @($teamNames | Where-Object { $TeamColours.Contains($_.constructor_id) } | ForEach-Object {
     PropsSel @{ fill = (Solid $TeamColours[$_.constructor_id]) } (ValueSel 'dim_constructor' 'constructor_name' $_.constructor_name) })
@@ -565,7 +543,6 @@ $v += Era-Columns "${p}_last" @(20, 441, $chartW, 245) $fcs 'Lowest Scorer Share
 $v += Story-Panel $p $fcs 'Points Headline' 'Points Story' 'Top-three share = points won by the three highest-scoring teams / all constructors'' points that season. Lowest scorer = the lowest-placed team that scored at all; teams on zero points are left out so one pointless team does not define the back. Points go to the top 10 finishers only (25-18-15-12-10-8-6-4-2-1).'
 $pages += @{ Name = 'p5_rewards'; DisplayName = '5 Points'; Visuals = $v }
 
-# Chapter 6: team stories
 $p = 'p6'; $script:Z = 0
 $slicers = Header-Slicers @(
     , @("${p}_slicer_season", 'dim_season', 'season', 'Season', $fcs, 'Team Has Standings')
@@ -597,7 +574,6 @@ $v += New-Visual "${p}_pts" 'clusteredColumnChart' @(20, 496, $chartW, 190) `
 $v += Story-Panel $p $fcs 'Team Headline' 'Team Story' 'Final position = place in the constructors'' championship at the end of the season (10-11 teams, so P10 or P11 is last). Points grow with the number of races (17 to 24 a season) and 2026 is partial, so compare positions rather than raw points across years.'
 $pages += @{ Name = 'p6_team_stories'; DisplayName = '6 Teams'; Visuals = $v }
 
-# Verdict
 $p = 'p7'; $script:Z = 0
 $G = '#1E8E3E'; $A = '#D98A1C'; $N = '#8A9099'
 $v = Verdict-Page -Prefix $p -Kicker 'SUMMARY' -TitleText 'Closer at the front, with little change at the back' `

@@ -1,4 +1,3 @@
-# sql/01_schema.sql and sql/03_checks.sql run against a few hand-made rows in an in-memory duckdb
 
 from pathlib import Path
 

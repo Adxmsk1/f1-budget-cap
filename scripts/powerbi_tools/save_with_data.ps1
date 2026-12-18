@@ -1,6 +1,4 @@
 param([Parameter(Mandatory)] [string]$PowerBiDir, [Parameter(Mandatory)] [string]$Name)
-# opens the pbip, refreshes, then ctrl+s in desktop so cache.abf is written and it opens with data
-# e.g. .\save_with_data.ps1 -PowerBiDir ..\..\powerbi -Name "F1 Budget Cap"
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\pbi.ps1"
 if (-not ('FgWin' -as [type])) {
@@ -26,7 +24,6 @@ $states = Invoke-Dax $s.Port 'select [State] from $SYSTEM.TMSCHEMA_PARTITIONS' |
 "partition states after refresh: $($states -join ',')  (1 = loaded)"
 Start-Sleep 20
 $h = (Get-Process -Id $s.Pid).MainWindowHandle
-# tapping alt lets us steal focus, then ctrl+s
 $fgOk = $false
 for ($try = 0; $try -lt 5 -and -not $fgOk; $try++) {
     [FgWin]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [FgWin]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
@@ -36,10 +33,10 @@ for ($try = 0; $try -lt 5 -and -not $fgOk; $try++) {
 }
 if (-not $fgOk) { throw 'Could not bring Power BI to the foreground - save manually with Ctrl+S' }
 $before = if (Test-Path $cache) { (Get-Item $cache).LastWriteTime } else { $null }
-[FgWin]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero)          # Ctrl down
-[FgWin]::keybd_event(0x53, 0, 0, [UIntPtr]::Zero)          # S
+[FgWin]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero)
+[FgWin]::keybd_event(0x53, 0, 0, [UIntPtr]::Zero)
 [FgWin]::keybd_event(0x53, 0, 2, [UIntPtr]::Zero)
-[FgWin]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)          # Ctrl up
+[FgWin]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)
 $deadline = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $deadline) {
     Start-Sleep 3
