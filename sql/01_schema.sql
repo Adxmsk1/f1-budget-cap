@@ -1,6 +1,3 @@
--- views on top of the raw tables: pre/post cap flag per season, qualifying times parsed from M:SS.sss,
--- and each team's share of the season's points (for the HHI)
-
 create or replace macro parse_laptime(t) as
     case
         when t is null or t = '' then null
@@ -19,7 +16,7 @@ select
         when season = 2022 then 140.0
         when season >= 2023 then 135.0
         else null
-    end as cap_usd_m,  -- cost cap as reported by the FIA; no cap before 2021
+    end as cap_usd_m,
     count(distinct round) as num_races
 from results
 group by season;
@@ -44,7 +41,7 @@ select
     s.is_post_cap, s.cap_usd_m
 from results r
 join dim_season s using (season)
-where position_order is not null;  -- classified finishers only: drops retirements, DNS and DSQ (no finishing position)
+where position_order is not null;
 
 create or replace view constructor_season_share as
 select
