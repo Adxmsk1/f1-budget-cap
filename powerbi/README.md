@@ -7,22 +7,12 @@ The report has a cover, six sections (title fights, who can win, pace, pit stops
 summary page at the end. Most pages have season and era slicers, and the commentary on each page is written by DAX
 measures, so it changes with the selection.
 
-## Rebuilding
+## Data source
 
-The model comes from `scripts/generate_pbip.py`, and the report pages and extra measures from `build_dashboard.ps1`:
+Each table loads `data\processed\<table>.csv` from the project folder. If you move the folder, change the source in
+Power BI under Transform data > Data source settings, then refresh.
 
-```
-python ..\scripts\generate_pbip.py
-powershell -ExecutionPolicy Bypass -File build_dashboard.ps1
-powershell -ExecutionPolicy Bypass -File ..\scripts\powerbi_tools\save_with_data.ps1 -PowerBiDir . -Name "F1 Budget Cap"
-```
-
-The last step opens Power BI Desktop, refreshes and saves, so the project opens with data next time.
-
-Each table loads `data\processed\<table>.csv` from wherever the project folder is. If you move it, re-run
-`generate_pbip.py`, or change the source in Power BI under Transform data > Data source settings.
-
-Page images are in `output/powerbi_exports/` (made with `scripts/powerbi_tools/shoot.ps1`).
+Page images are in `output/powerbi_exports/`.
 
 ## Model
 

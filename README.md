@@ -104,7 +104,7 @@ There's more detail in [`output/narrative_report.md`](output/narrative_report.md
 - Sprint races. Sprint points come from a separate endpoint that isn't included yet, so race points don't add up
   exactly to the final standings in seasons with sprints.
 - Portable Power BI sources. The report reads the CSVs from an absolute path, and a parameter for the project folder
-  would let it open anywhere without re-running `generate_pbip.py`.
+  would let it open anywhere without editing the data source.
 
 ## Running it
 
@@ -116,7 +116,6 @@ python scripts/run_pipeline.py            # build the database from data/raw, ch
 python scripts/run_pipeline.py --ingest   # same, but pull fresh data from the API first (takes a few minutes)
 pytest                                    # unit tests
 python scripts/run_analysis.py            # print the analysis queries
-python scripts/export_chart_previews.py   # matplotlib previews in output/chart_previews
 ```
 
 The Power BI report needs Power BI Desktop on Windows (see [`powerbi/README.md`](powerbi/README.md)). Screenshots of
